@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wortel
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.IngredientData
   displayName: Wortel
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d92844ce69a701f449adf5a189d29014, type: 3}
   category: 0
   buyPrice: 7
   shelfLifeDays: 0

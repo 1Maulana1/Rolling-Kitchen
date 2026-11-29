@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sapi
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.IngredientData
   displayName: Sapi
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 17e91a04b6916704fa9b27e213a18afa, type: 3}
   category: 1
   buyPrice: 40
   shelfLifeDays: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Nasi Goreng
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.RecipeData
   displayName: Nasi Goreng
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e75398118d2fae44596fa54f40d40424, type: 3}
   isSpecial: 0
   sellPrice: 55
   tool: 0

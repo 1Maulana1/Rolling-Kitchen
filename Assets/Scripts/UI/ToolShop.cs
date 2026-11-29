@@ -7,7 +7,7 @@ namespace RollingKitchen
 {
     /// <summary>
     /// Toko Alat di Pasar (pagi): upgrade alat masak. Level 1 memilih satu keunggulan
-    /// (masak cepat ATAU QTE longgar), level 2 mendapat keduanya. Panel dibangun dari kode.
+    /// (masak cepat ATAU QTE longgar), level 2 mendapat keduanya. Bingkai panel dari prefab Resources/UI/ToolShop.
     /// </summary>
     public class ToolShop : Interactable
     {
@@ -16,7 +16,7 @@ namespace RollingKitchen
         private TMP_Text moneyText, noteText;
         private GameManager gm;
 
-        public override string GetPrompt() => "E: Masuk Toko Alat (upgrade alat masak)";
+        public override string GetPrompt() => "E: Masuk Toko Alat (upgrade alat masak dan truk)";
 
         public override void Interact()
         {
@@ -57,11 +57,33 @@ namespace RollingKitchen
             Refresh();
         }
 
+        private void BuyTruck()
+        {
+            int price = gm.NextTruckPrice;
+            if (gm.TryBuyTruckUpgrade())
+                noteText.text = $"Food truck naik ke level {gm.TruckLevel}! Kapasitas stok jadi {gm.StockCapacity}.";
+            else
+                noteText.text = price > gm.Money ? "Uang tidak cukup." : "Tidak bisa dibeli.";
+            Refresh();
+        }
+
         private void Refresh()
         {
             if (gm == null || list == null) return;
             moneyText.text = $"Uangmu: Rp {gm.Money:N0}";
             RuntimeUi.Clear(list);
+
+            // Food truck: kapasitas stok bahan (berapa unit bahan yang bisa dibawa).
+            int tl = gm.TruckLevel;
+            RuntimeUi.Text(list, $"<b>Food Truck</b>  Lv {tl}/{GameManager.TruckMaxLevel}  " +
+                                 $"<color=#BBBBBB>(kapasitas stok {gm.StockCapacity} bahan)</color>",
+                26, TextAlignmentOptions.Left, 40f);
+            var truckRow = RuntimeUi.Row(list, 60f);
+            int truckPrice = gm.NextTruckPrice;
+            if (truckPrice < 0) RuntimeUi.Text(truckRow, "Level maksimal", 24);
+            else
+                RuntimeUi.Button(truckRow, $"Kapasitas jadi {GameManager.TruckCapacity[tl + 1]}  Rp {truckPrice}", RuntimeUi.Green,
+                    BuyTruck, 60f, 24f).interactable = gm.Money >= truckPrice;
 
             foreach (ToolType t in Enum.GetValues(typeof(ToolType)))
             {
@@ -94,18 +116,35 @@ namespace RollingKitchen
             }
         }
 
+        // ---------- UI (prefab Resources/UI/ToolShop, bisa diedit di Editor) ----------
+        // Bingkai panel dari prefab; baris upgrade di dalam "Daftar" tetap dibuat dari kode karena isinya berubah.
+
+        public const string PrefabName = "ToolShop";
+
         private void Build()
         {
-            var canvas = RuntimeUi.Canvas("Toko Alat Canvas", 50, transform);
-            root = RuntimeUi.Backdrop(canvas.transform, "Toko Alat");
-            var panel = RuntimeUi.Panel(root.transform, new Vector2(900, 760), RuntimeUi.PanelColor);
+            var r = UiPrefab.Spawn(PrefabName, transform, Layout);
+            root = r.Get<GameObject>("root");
+            moneyText = r.Get<TMP_Text>("uang");
+            noteText = r.Get<TMP_Text>("catatan");
+            list = r.Get<Transform>("daftar");
+            r.Get<UnityEngine.UI.Button>("tutup").onClick.AddListener(Close);
+            root.SetActive(false);
+        }
+
+        /// <summary>Tata letak bawaan (dipakai untuk membuat prefab dan bila prefab belum ada).</summary>
+        public static void Layout(Transform parent, UiRefs r)
+        {
+            var canvas = RuntimeUi.Canvas("Toko Alat Canvas", 50, parent);
+            var root = RuntimeUi.Backdrop(canvas.transform, "Toko Alat");
+            var panel = RuntimeUi.Panel(root.transform, new Vector2(900, 900), RuntimeUi.PanelColor);
 
             RuntimeUi.Text(panel, "Toko Alat", 44, TextAlignmentOptions.Center, 60f);
             RuntimeUi.Text(panel,
                 $"Masak cepat: waktu masak x{ToolUpgrades.FastCookMultiplier:0.##}.  QTE longgar: waktu tekan x{ToolUpgrades.WideQteMultiplier:0.#}.\n" +
-                "Level 1 pilih salah satu, level 2 dapat keduanya.",
+                "Level 1 pilih salah satu, level 2 dapat keduanya. Upgrade truk menambah kapasitas stok.",
                 22, TextAlignmentOptions.Center, 64f).color = new Color(1f, 1f, 1f, 0.75f);
-            moneyText = RuntimeUi.Text(panel, "", 26, TextAlignmentOptions.Center, 36f);
+            var money = RuntimeUi.Text(panel, "Uangmu: Rp 0", 26, TextAlignmentOptions.Center, 36f);
 
             var listGo = new GameObject("Daftar", typeof(RectTransform), typeof(UnityEngine.UI.VerticalLayoutGroup), typeof(UnityEngine.UI.LayoutElement));
             listGo.transform.SetParent(panel, false);
@@ -115,11 +154,16 @@ namespace RollingKitchen
             v.childControlWidth = v.childControlHeight = true;
             v.childForceExpandWidth = true;
             v.childForceExpandHeight = false;
-            list = listGo.transform;
 
-            noteText = RuntimeUi.Text(panel, "", 24, TextAlignmentOptions.Center, 34f);
-            noteText.color = new Color(1f, 0.85f, 0.3f);
-            RuntimeUi.Button(panel, "Tutup (Esc)", RuntimeUi.Gray, Close, 56f);
+            var note = RuntimeUi.Text(panel, "", 24, TextAlignmentOptions.Center, 34f);
+            note.color = new Color(1f, 0.85f, 0.3f);
+            var close = RuntimeUi.Button(panel, "Tutup (Esc)", RuntimeUi.Gray, null, 56f);
+
+            r.Set("root", root);
+            r.Set("uang", money);
+            r.Set("daftar", listGo.transform);
+            r.Set("catatan", note);
+            r.Set("tutup", close);
             root.SetActive(false);
         }
     }

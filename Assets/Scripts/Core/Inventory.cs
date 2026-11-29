@@ -43,6 +43,17 @@ namespace RollingKitchen
 
         public int Get(IngredientData item) => item != null && stock.TryGetValue(item, out var list) ? Sum(list) : 0;
 
+        /// <summary>Jumlah semua unit bahan (untuk batas kapasitas truk).</summary>
+        public int TotalCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var kv in stock) n += Sum(kv.Value);
+                return n;
+            }
+        }
+
         public bool Has(IngredientData item, int amount = 1) => Get(item) >= amount;
 
         public void Add(IngredientData item, int amount) => Add(item, amount, Today);

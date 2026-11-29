@@ -57,6 +57,8 @@ namespace RollingKitchen
         public GameStats Stats { get; } = new GameStats();
         /// <summary>Cutscene pembuka sudah ditonton di slot ini.</summary>
         public bool IntroSeen { get; set; }
+        /// <summary>Hari terakhir pilihan aktivitas Siang-Sore ditawarkan (tidak disimpan: muncul lagi setelah memuat).</summary>
+        public int ActivityPromptDay { get; set; }
         /// <summary>Bahan yang basi dan dibuang pagi ini (ditampilkan di Rumah).</summary>
         public List<KeyValuePair<IngredientData, int>> SpoiledToday { get; private set; } = new List<KeyValuePair<IngredientData, int>>();
 
@@ -168,6 +170,32 @@ namespace RollingKitchen
             if (amount == 0) return;
             pointsToday += amount;
             PointsChanged?.Invoke(pointsToday);
+        }
+
+        // ---------- Upgrade food truck: kapasitas stok bahan ----------
+        /// <summary>Kapasitas stok (unit bahan) per level truk: awal, level 1, level 2.</summary>
+        public static readonly int[] TruckCapacity = { 15, 25, 40 };
+        /// <summary>Harga naik ke level 1 dan 2 (sementara, setel saat balancing).</summary>
+        public static readonly int[] TruckPrices = { 150, 300 };
+        public const int TruckMaxLevel = 2;
+
+        public int TruckLevel { get; private set; }
+        public int StockCapacity => TruckCapacity[Mathf.Clamp(TruckLevel, 0, TruckCapacity.Length - 1)];
+        /// <summary>Stok sudah penuh: tidak bisa membeli bahan lagi.</summary>
+        public bool StockFull => Inventory.TotalCount >= StockCapacity;
+        /// <summary>Harga ke level berikutnya, atau -1 bila sudah maksimal.</summary>
+        public int NextTruckPrice => TruckLevel >= TruckMaxLevel ? -1 : TruckPrices[TruckLevel];
+        public event Action TruckChanged;
+
+        /// <summary>Beli upgrade truk berikutnya. False bila sudah maksimal atau uang kurang.</summary>
+        public bool TryBuyTruckUpgrade()
+        {
+            int price = NextTruckPrice;
+            if (price < 0 || money < price) return false;
+            AddMoney(-price);
+            TruckLevel++;
+            TruckChanged?.Invoke();
+            return true;
         }
 
         // ---------- Eksperimen Dapur (pity global) ----------
@@ -291,6 +319,8 @@ namespace RollingKitchen
             ExperimentHints.ResetVendorHints();
             Recipes.Clear();
             Upgrades.Clear();
+            TruckLevel = 0;
+            TruckChanged?.Invoke();
             Stats.Clear();
             IntroSeen = false;
             SpoiledToday.Clear();
@@ -358,6 +388,7 @@ namespace RollingKitchen
                 day = day, phase = phase, money = money, moneyAtDayStart = moneyAtDayStart,
                 revenueToday = revenueToday, pointsToday = pointsToday,
                 failedDays = failedDays, experimentFails = experimentFails, introSeen = IntroSeen,
+                truckLevel = TruckLevel,
                 totalRevenue = Stats.totalRevenue, totalStars = Stats.totalStars,
                 customersServed = Stats.customersServed, customersLost = Stats.customersLost,
                 wrongServes = Stats.wrongServes, burntDishes = Stats.burntDishes,
@@ -400,6 +431,8 @@ namespace RollingKitchen
             Stats.spoiledUnits = d.spoiledUnits;
             if (d.dishesServed != null) foreach (var it in d.dishesServed) Stats.dishes[it.id] = it.count;
             if (d.tools != null) foreach (var t in d.tools) Upgrades.Set(t.tool, t.level, t.perk);
+            TruckLevel = Mathf.Clamp(d.truckLevel, 0, TruckMaxLevel); // simpanan lama: 0
+            TruckChanged?.Invoke();
 
             var db = ItemDatabase.Instance;
             if (db == null) Debug.LogWarning("ItemDatabase belum ada (menu Rolling Kitchen > Update Item Database): stok dan resep tidak dimuat.");

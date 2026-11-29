@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Udang
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.IngredientData
   displayName: Udang
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 45b52aed11855b7409b855555376315c, type: 3}
   category: 2
   buyPrice: 30
   shelfLifeDays: 0

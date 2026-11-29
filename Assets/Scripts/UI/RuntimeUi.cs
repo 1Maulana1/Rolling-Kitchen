@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace RollingKitchen
 {
     /// <summary>
-    /// Pembuat UI dari kode untuk panel yang tidak perlu ditata di scene
+    /// Pembuat UI dari kode: tata letak bawaan prefab UI (lihat UiPrefab) dan isi yang berubah-ubah
     /// (menu jeda, Options, Toko Alat, papan target, buku resep, dialog, ringkasan akhir).
     /// </summary>
     public static class RuntimeUi
@@ -49,6 +49,7 @@ namespace RollingKitchen
             var go = new GameObject("Panel", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
             go.transform.SetParent(parent, false);
             go.GetComponent<Image>().color = color;
+            UiSkin.Tag(go, UiRole.Panel);
             var rt = (RectTransform)go.transform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = size;
@@ -86,7 +87,7 @@ namespace RollingKitchen
             t.alignment = align;
             t.color = Color.white;
             t.raycastTarget = false;
-            GameSettings.ApplyTextScale(t);
+            if (Application.isPlaying) GameSettings.ApplyTextScale(t); // saat membuat prefab di Editor: simpan ukuran dasar
             if (height > 0f) go.AddComponent<LayoutElement>().preferredHeight = height;
             return t;
         }
@@ -97,6 +98,7 @@ namespace RollingKitchen
             var go = new GameObject(label, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
             go.transform.SetParent(parent, false);
             go.GetComponent<Image>().color = color;
+            UiSkin.Tag(go, UiRole.Button);
             go.GetComponent<LayoutElement>().preferredHeight = height;
             var b = go.GetComponent<Button>();
             b.targetGraphic = go.GetComponent<Image>();

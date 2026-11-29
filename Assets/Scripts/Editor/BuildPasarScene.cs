@@ -77,6 +77,7 @@ namespace RollingKitchen.EditorTools
             CreateRowPrefab();
 
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            if (!BuildGuard.Allow("Pasar", Object.FindAnyObjectByType<MarketView>() != null)) return;
 
             // Membuka scene meng-unload aset yang baru dibuat; muat ulang dari disk agar referensinya valid.
             var catalog = CreateIngredients();
@@ -171,10 +172,16 @@ namespace RollingKitchen.EditorTools
         internal static MarketRowView CreateRowPrefab()
         {
             var existing = AssetDatabase.LoadAssetAtPath<MarketRowView>(RowPrefabPath);
-            if (existing != null) return existing;
+            if (existing != null) 
+            {
+                UiSkinEditor.EnsurePrefabTag(RowPrefabPath, UiRole.Slot);
+                UiSkinEditor.EnsurePrefabTag(RowPrefabPath, UiRole.Button, "Beli");
+                return AssetDatabase.LoadAssetAtPath<MarketRowView>(RowPrefabPath);
+            }
 
             var root = new GameObject("MarketRow", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
             root.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.08f);
+            UiSkin.Tag(root, UiRole.Slot);
             root.GetComponent<LayoutElement>().preferredHeight = 48f;
             var h = root.GetComponent<HorizontalLayoutGroup>();
             h.padding = new RectOffset(12, 12, 6, 6);
@@ -191,6 +198,7 @@ namespace RollingKitchen.EditorTools
             var btnGo = new GameObject("Beli", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
             btnGo.transform.SetParent(root.transform, false);
             btnGo.GetComponent<Image>().color = new Color(0.85f, 0.2f, 0.2f);
+            UiSkin.Tag(btnGo, UiRole.Button);
             btnGo.GetComponent<LayoutElement>().preferredWidth = 90f;
             var btnLabel = MakeText(btnGo.transform, "Label", 22, TextAlignmentOptions.Center, 0f);
             btnLabel.text = "Beli";
@@ -434,6 +442,8 @@ namespace RollingKitchen.EditorTools
             hudSo.FindProperty("phaseText").objectReferenceValue = phaseT;
             hudSo.FindProperty("moneyText").objectReferenceValue = moneyT;
             hudSo.ApplyModifiedPropertiesWithoutUndo();
+            // Bar poin, bintang, bar stok, teks selisih uang: dibuat sekarang agar tersimpan di scene dan bisa diedit.
+            hud.GetComponent<HudView>().BuildMissingParts(AssetDatabase.LoadAssetAtPath<Sprite>(SquarePath));
 
             // Petunjuk dan prompt interaksi.
             var hint = MakeText(canvasGo.transform, "Petunjuk", 22, TextAlignmentOptions.BottomLeft, 0f);
@@ -451,6 +461,8 @@ namespace RollingKitchen.EditorTools
             var panel = new GameObject("Panel Beli", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
             panel.transform.SetParent(uiGo.transform, false);
             panel.GetComponent<Image>().color = new Color(0.08f, 0.08f, 0.1f, 1f); // opak: ruang warna linear membuat 0,92 tampak tembus
+            UiSkin.Tag(panel, UiRole.Panel);
+            panel.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize; // tinggi ikut isi (baris kapasitas truk, petunjuk)
             var prt = (RectTransform)panel.transform;
             prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f);
             prt.sizeDelta = new Vector2(700, 420);
@@ -469,6 +481,7 @@ namespace RollingKitchen.EditorTools
             close.transform.SetParent(panel.transform, false);
             close.GetComponent<LayoutElement>().ignoreLayout = true;
             close.GetComponent<Image>().color = new Color(0.5f, 0.5f, 0.55f);
+            UiSkin.Tag(close, UiRole.Button);
             Anchor((RectTransform)close.transform, new Vector2(1, 1), new Vector2(-12, -12), new Vector2(44, 44));
             var closeLabel = MakeText(close.transform, "Label", 26, TextAlignmentOptions.Center, 0f);
             closeLabel.text = "X";
@@ -478,6 +491,7 @@ namespace RollingKitchen.EditorTools
             var finish = new GameObject("Selesai Belanja", typeof(RectTransform), typeof(Image), typeof(Button));
             finish.transform.SetParent(canvasGo.transform, false);
             finish.GetComponent<Image>().color = new Color(0.2f, 0.6f, 0.9f);
+            UiSkin.Tag(finish, UiRole.Button);
             Anchor((RectTransform)finish.transform, new Vector2(1, 0), new Vector2(-24, 24), new Vector2(300, 60));
             var fl = MakeText(finish.transform, "Label", 26, TextAlignmentOptions.Center, 0f);
             fl.text = "Selesai Belanja";

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Beras
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.IngredientData
   displayName: Beras
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e5fc0acc7ac804a489693a331b880d62, type: 3}
   category: 3
   buyPrice: 10
   shelfLifeDays: 0

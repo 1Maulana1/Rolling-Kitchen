@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Cumi
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.IngredientData
   displayName: Cumi
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: efc9d06a27ce00b40beccf0b768b0679, type: 3}
   category: 2
   buyPrice: 28
   shelfLifeDays: 0

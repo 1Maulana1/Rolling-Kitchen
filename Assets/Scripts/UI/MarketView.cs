@@ -67,6 +67,7 @@ namespace RollingKitchen
             }
             // Petunjuk yang sudah diberikan pedagang ini hari ini tetap tampil bila panel dibuka lagi.
             ShowHint(hintsToday.TryGetValue(zone.Category, out var given) ? given : null);
+            EnsureCapacityText();
 
             panelRoot.SetActive(true);
             GameInput.Locked = true;
@@ -124,12 +125,28 @@ namespace RollingKitchen
             hintText.gameObject.SetActive(hint != null);
         }
 
+        // ---------- Kapasitas truk ----------
+        private TMP_Text capacityText;
+
+        private void EnsureCapacityText()
+        {
+            if (capacityText != null) return;
+            capacityText = RuntimeUi.Text(rowParent, "", 22, TextAlignmentOptions.Center, 30f);
+            capacityText.name = "Kapasitas Truk";
+            capacityText.transform.SetSiblingIndex(titleText ? titleText.transform.GetSiblingIndex() + 1 : 0);
+        }
+
         private void OnMoneyChanged(int _) => RefreshAll();
         private void OnStockChanged(IngredientData _, int __) => RefreshAll();
 
         private void RefreshAll()
         {
             if (gm == null) return;
+            bool full = gm.StockFull;
+            if (capacityText)
+                capacityText.text = full
+                    ? $"<color=#E64D4D>Truk penuh: {gm.Inventory.TotalCount}/{gm.StockCapacity}</color> <size=80%>(upgrade di Toko Alat)</size>"
+                    : $"<color=#BBBBBB>Stok truk: {gm.Inventory.TotalCount}/{gm.StockCapacity}</color>";
             foreach (var row in rows)
             {
                 if (!row) continue;
@@ -138,7 +155,7 @@ namespace RollingKitchen
                 int price = Market.GetSalePrice(item, gm.Day);
                 int vendorStock = Market.VendorStock(item, gm.Day);
                 row.Refresh(price, basePrice, Market.GetTrend(item, gm.Day), vendorStock, gm.Inventory.Get(item),
-                            vendorStock > 0 && gm.Money >= price);
+                            vendorStock > 0 && gm.Money >= price && !full);
             }
         }
 

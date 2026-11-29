@@ -1,32 +1,43 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace RollingKitchen
 {
-    /// <summary>Rekap harian: pendapatan, bintang, hari gagal, dan hasil akhir bila permainan berakhir.</summary>
+    /// <summary>
+    /// Rekap harian: pendapatan, bintang, hari gagal, dan hasil akhir bila permainan berakhir.
+    /// Latar dan gambar bintang diambil dari GameArt (kosong = warna polos dan belah ketupat).
+    /// </summary>
     public class RekapView : MonoBehaviour
     {
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
         [SerializeField] private TMP_Text continueLabel;
+        [SerializeField] private Image background;
+        [SerializeField] private Image[] stars = new Image[3];
+
+        private static readonly Color StarOn = new Color(1f, 0.82f, 0.25f);
+        private static readonly Color StarOff = new Color(0.35f, 0.35f, 0.4f);
 
         private void Start()
         {
+            ApplyBackground();
             var gm = GameManager.Instance;
             if (gm == null)
             {
                 bodyText.text = "GameManager belum ada. Mulai dari TitleScreen.";
+                ShowStars(0);
                 return;
             }
 
-            string stars = new string('*', gm.LastDayStars) + new string('-', 3 - gm.LastDayStars);
             bool over = gm.Outcome != GameOutcome.Berjalan;
+            ShowStars(gm.LastDayStars);
 
             titleText.text = $"Rekap Hari {gm.LastDayNumber}";
             bodyText.text =
                 $"Pendapatan penjualan: Rp {gm.LastDayRevenue:N0}\n" +
                 $"Poin: {gm.LastDayPoints} / target {gm.DailyTarget}\n" +
-                $"Bintang: {stars}" + (gm.LastDayBonus > 0 ? $"  (bonus Rp {gm.LastDayBonus:N0})\n" : "\n") +
+                (gm.LastDayBonus > 0 ? $"Bonus bintang 3: Rp {gm.LastDayBonus:N0}\n" : "") +
                 $"Laba bersih (setelah belanja): Rp {gm.LastDayNet:N0}\n" +
                 $"Hari gagal: {gm.FailedDays}/{gm.MaxFailedDays}\n" +
                 $"Uang sekarang: Rp {gm.Money:N0}";
@@ -37,6 +48,41 @@ namespace RollingKitchen
                 continueLabel.text = "Lanjut (penutup)";
             }
             else continueLabel.text = gm.CurrentSlot >= 0 ? "Tidur & simpan (hari berikutnya)" : "Tidur (hari berikutnya)";
+        }
+
+        private void ApplyBackground()
+        {
+            var art = GameArt.Instance;
+            if (background == null || art == null || art.rekapBackground == null) return;
+            background.sprite = art.rekapBackground;
+            background.color = Color.white;
+        }
+
+        // Bintang hari ini: gambar penuh/kosong dari GameArt, atau belah ketupat emas/abu.
+        private void ShowStars(int count)
+        {
+            var art = GameArt.Instance;
+            for (int i = 0; i < stars.Length; i++)
+            {
+                var img = stars[i];
+                if (img == null) continue;
+                bool on = i < count;
+                var sprite = art == null ? null : on ? art.starFull : art.starEmpty;
+                if (sprite != null)
+                {
+                    img.sprite = sprite;
+                    img.preserveAspect = true;
+                    img.color = Color.white;
+                    img.rectTransform.localRotation = Quaternion.identity;
+                    img.rectTransform.sizeDelta = new Vector2(96, 96);
+                }
+                else
+                {
+                    img.color = on ? StarOn : StarOff;
+                    img.rectTransform.localRotation = Quaternion.Euler(0, 0, 45f); // belah ketupat
+                    img.rectTransform.sizeDelta = new Vector2(56, 56);
+                }
+            }
         }
 
         /// <summary>Ringkasan statistik akhir permainan.</summary>

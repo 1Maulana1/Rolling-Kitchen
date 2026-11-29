@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Nasi Goreng Spesial
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.RecipeData
   displayName: Nasi Goreng Spesial
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a67ce632b8518a54ab45d4ff59b2d32d, type: 3}
   isSpecial: 1
-  sellPrice: 45
+  sellPrice: 85
   tool: 0
   cookSeconds: 5
   ingredients:
@@ -23,5 +23,5 @@ MonoBehaviour:
     amount: 1
   - ingredient: {fileID: 11400000, guid: 3ca442da6aefca14c9bc89e58b208a22, type: 2}
     amount: 1
-  - ingredient: {fileID: 11400000, guid: 3482b2f8761d34e49ad18ac46b4069b8, type: 2}
+  - ingredient: {fileID: 11400000, guid: 818b78e00376bac499b3c653bd228418, type: 2}
     amount: 1

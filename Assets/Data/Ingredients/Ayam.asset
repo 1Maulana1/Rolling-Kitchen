@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Ayam
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.IngredientData
   displayName: Ayam
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b4b0c4586f847164295b15a050d04cfa, type: 3}
   category: 1
   buyPrice: 25
   shelfLifeDays: 0

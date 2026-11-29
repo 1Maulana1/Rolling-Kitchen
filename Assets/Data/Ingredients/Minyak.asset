@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Minyak
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.IngredientData
   displayName: Minyak
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 39cdd66261e24694d83dc0548cacf979, type: 3}
   category: 3
   buyPrice: 15
   shelfLifeDays: 0

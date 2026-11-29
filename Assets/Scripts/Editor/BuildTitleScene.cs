@@ -32,6 +32,7 @@ namespace RollingKitchen.EditorTools
 
             UpdateItemDatabase();
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            if (!BuildGuard.Allow("Title", Object.FindAnyObjectByType<TitleView>() != null)) return;
             var background = ArtLayout.ImportSprite(BackgroundPath, Art.Ppu);
             if (background == null) return;
 
@@ -121,6 +122,7 @@ namespace RollingKitchen.EditorTools
             var panel = new GameObject("Pilih Slot", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
             panel.transform.SetParent(view.transform, false);
             panel.GetComponent<Image>().color = new Color(0.09f, 0.07f, 0.13f, 1f); // opak: di color space linear, alpha <1 tampak jauh lebih tembus
+            UiSkin.Tag(panel, UiRole.Panel);
             var prt = (RectTransform)panel.transform;
             prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f);
             prt.sizeDelta = new Vector2(980, 700);
@@ -145,6 +147,7 @@ namespace RollingKitchen.EditorTools
                 var row = new GameObject($"Slot {i + 1}", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
                 row.transform.SetParent(panel.transform, false);
                 row.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.07f);
+                UiSkin.Tag(row, UiRole.Slot);
                 row.GetComponent<LayoutElement>().preferredHeight = 130f;
                 var h = row.GetComponent<HorizontalLayoutGroup>();
                 h.padding = new RectOffset(24, 20, 16, 16);
@@ -191,6 +194,7 @@ namespace RollingKitchen.EditorTools
             var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
             go.transform.SetParent(parent, false);
             go.GetComponent<Image>().color = color;
+            UiSkin.Tag(go, UiRole.Button);
             if (height > 0f) go.GetComponent<LayoutElement>().preferredHeight = height;
             label = BuildPasarScene.MakeText(go.transform, "Label", 30, TextAlignmentOptions.Center, 0f);
             label.text = text;

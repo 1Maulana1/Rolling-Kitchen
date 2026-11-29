@@ -29,20 +29,35 @@ namespace RollingKitchen
         private int lastMoney;
         private float flashTime;
         private Color flashColor;
-        private TMP_Text deltaText;
+        [Header("Bagian HUD (dibuat builder, bisa diedit di scene)")]
+        [SerializeField] private TMP_Text deltaText;
+        [SerializeField] private Image pointsFill;
+        [SerializeField] private TMP_Text pointsText;
+        [Tooltip("3 penanda bintang di bar poin; posisi kirinya diatur kode sesuai ambang bintang.")]
+        [SerializeField] private Image[] stars = new Image[3];
+        [Tooltip("Wadah bar stok (Grid). Kotak per bahan diisi kode saat main.")]
+        [SerializeField] private RectTransform stockBar;
 
-        private Image pointsFill;
-        private TMP_Text pointsText;
-        private readonly Image[] stars = new Image[3];
-        private readonly RectTransform[] starRects = new RectTransform[3];
-
-        private readonly Dictionary<IngredientData, (Image bg, TMP_Text label)> chips = new Dictionary<IngredientData, (Image, TMP_Text)>();
+        private readonly Dictionary<IngredientData, (Image bg, TMP_Text label, Image icon)> chips = new Dictionary<IngredientData, (Image, TMP_Text, Image)>();
 
         private void Awake()
         {
-            if (moneyText) BuildMoneyDelta();
-            if (showPoints) BuildPointsBar();
-            if (showStock) BuildStockBar();
+            // Scene lama yang belum punya bagian-bagian ini: buat dari kode.
+            BuildMissingParts(null);
+            if (stockBar) stockBar.gameObject.SetActive(showStock);
+            if (showStock) BuildStockChips();
+        }
+
+        /// <summary>
+        /// Buat bagian HUD yang belum ada (teks selisih uang, bar poin + bintang, wadah bar stok).
+        /// Dipanggil builder di Editor agar semuanya tersimpan di scene dan bisa diedit.
+        /// fillSprite: sprite untuk isi bar poin (Image Filled butuh sprite); null = sprite putih buatan kode.
+        /// </summary>
+        public void BuildMissingParts(Sprite fillSprite)
+        {
+            if (moneyText && !deltaText) BuildMoneyDelta();
+            if (showPoints && !pointsFill) BuildPointsBar(fillSprite);
+            if (showStock && !stockBar) BuildStockBar();
         }
 
         private void OnEnable()
@@ -126,17 +141,18 @@ namespace RollingKitchen
             if (!pointsFill || gm == null) return;
             float top = Mathf.Max(1f, gm.DailyTarget * gm.StarThreshold(2));
             pointsFill.fillAmount = Mathf.Clamp01(points / top);
-            pointsText.text = $"Poin {points} / {gm.DailyTarget}";
+            if (pointsText) pointsText.text = $"Poin {points} / {gm.DailyTarget}";
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < stars.Length; i++)
             {
                 float at = gm.StarThreshold(i) / gm.StarThreshold(2);
-                starRects[i].anchorMin = starRects[i].anchorMax = new Vector2(at, 0.5f);
+                if (stars[i] == null) continue;
+                stars[i].rectTransform.anchorMin = stars[i].rectTransform.anchorMax = new Vector2(at, 0.5f);
                 stars[i].color = points >= gm.DailyTarget * gm.StarThreshold(i) ? Gold : StarOff;
             }
         }
 
-        private void BuildPointsBar()
+        private void BuildPointsBar(Sprite fillSprite)
         {
             var bg = NewImage("Bar Poin", transform, new Color(0.08f, 0.08f, 0.1f, 0.85f));
             var rt = bg.rectTransform;
@@ -148,18 +164,18 @@ namespace RollingKitchen
             RuntimeUi.Stretch(pointsFill.rectTransform);
             pointsFill.rectTransform.offsetMin = new Vector2(3, 3);
             pointsFill.rectTransform.offsetMax = new Vector2(-3, -3);
-            pointsFill.sprite = WhiteSprite();
+            pointsFill.sprite = fillSprite != null ? fillSprite : WhiteSprite();
             pointsFill.type = Image.Type.Filled;
             pointsFill.fillMethod = Image.FillMethod.Horizontal;
 
             for (int i = 0; i < 3; i++)
             {
                 stars[i] = NewImage($"Bintang {i + 1}", rt, StarOff);
-                starRects[i] = stars[i].rectTransform;
-                starRects[i].pivot = new Vector2(0.5f, 0.5f);
-                starRects[i].sizeDelta = new Vector2(22, 22);
-                starRects[i].localRotation = Quaternion.Euler(0, 0, 45f); // belah ketupat sebagai penanda bintang
-                starRects[i].anchoredPosition = Vector2.zero;
+                var sr = stars[i].rectTransform;
+                sr.pivot = new Vector2(0.5f, 0.5f);
+                sr.sizeDelta = new Vector2(22, 22);
+                sr.localRotation = Quaternion.Euler(0, 0, 45f); // belah ketupat sebagai penanda bintang
+                sr.anchoredPosition = Vector2.zero;
             }
 
             pointsText = RuntimeUi.Text(rt, "", 22);
@@ -183,8 +199,10 @@ namespace RollingKitchen
                 int n = gm.Inventory.Get(kv.Key);
                 bool warn = n > 0 && gm.Inventory.CountExpiringAfter(kv.Key, gm.Day) > 0;
                 kv.Value.bg.color = warn ? ChipWarn : ChipColor;
-                kv.Value.label.text = $"{kv.Key.displayName}\nx{n}";
+                // Dengan ikon: teks hanya jumlahnya; tanpa ikon: nama + jumlah.
+                kv.Value.label.text = kv.Value.icon ? $"x{n}" : $"{kv.Key.displayName}\nx{n}";
                 kv.Value.label.alpha = n > 0 ? 1f : 0.35f;
+                if (kv.Value.icon) kv.Value.icon.color = new Color(1f, 1f, 1f, n > 0 ? 1f : 0.3f);
                 var c = kv.Value.bg.color;
                 if (n == 0) kv.Value.bg.color = new Color(c.r, c.g, c.b, 0.35f);
             }
@@ -192,9 +210,6 @@ namespace RollingKitchen
 
         private void BuildStockBar()
         {
-            var db = ItemDatabase.Instance;
-            if (db == null || db.ingredients == null) return;
-
             var go = new GameObject("Bar Stok", typeof(RectTransform), typeof(GridLayoutGroup));
             go.transform.SetParent(transform, false);
             var rt = (RectTransform)go.transform;
@@ -208,17 +223,43 @@ namespace RollingKitchen
             grid.spacing = new Vector2(4, 4);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 7;
+            stockBar = rt;
+        }
 
+        // Satu kotak per bahan di wadah bar stok (saat main; jumlah bahan bisa bertambah).
+        private void BuildStockChips()
+        {
+            var db = ItemDatabase.Instance;
+            if (db == null || db.ingredients == null || !stockBar) return;
+            var rt = stockBar;
             foreach (var item in db.ingredients)
             {
                 if (item == null) continue;
                 var bg = NewImage(item.displayName, rt, ChipColor);
+                Image icon = null;
+                if (item.icon != null)
+                {
+                    // Ikon di kiri kotak, jumlah di kanan.
+                    icon = NewImage("Ikon", bg.transform, Color.white);
+                    icon.sprite = item.icon;
+                    icon.preserveAspect = true;
+                    var irt = icon.rectTransform;
+                    irt.anchorMin = new Vector2(0f, 0f);
+                    irt.anchorMax = new Vector2(0.6f, 1f);
+                    irt.offsetMin = new Vector2(3, 3);
+                    irt.offsetMax = new Vector2(0, -3);
+                }
                 var label = RuntimeUi.Text(bg.transform, "", 16);
                 label.textWrappingMode = TextWrappingModes.NoWrap;
                 label.overflowMode = TextOverflowModes.Ellipsis;
                 RuntimeUi.Stretch(label.rectTransform);
+                if (icon)
+                {
+                    label.alignment = TextAlignmentOptions.Right;
+                    label.rectTransform.offsetMax = new Vector2(-4, 0);
+                }
                 label.lineSpacing = -10f;
-                chips[item] = (bg, label);
+                chips[item] = (bg, label, icon);
             }
         }
 

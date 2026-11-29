@@ -90,10 +90,27 @@ namespace RollingKitchen
             if (next) Next();
         }
 
+        // ---------- UI (prefab Resources/UI/DialogueOverlay, bisa diedit di Editor) ----------
+
+        public const string PrefabName = "DialogueOverlay";
+
         private void Build()
         {
-            var canvas = RuntimeUi.Canvas("Dialog Canvas", 90, transform);
-            root = new GameObject("Dialog", typeof(RectTransform), typeof(Image));
+            var r = UiPrefab.Spawn(PrefabName, transform, Layout);
+            root = r.Get<GameObject>("root");
+            portrait = r.Get<Image>("potret");
+            initial = r.Get<TMP_Text>("inisial");
+            nameText = r.Get<TMP_Text>("nama");
+            bodyText = r.Get<TMP_Text>("isi");
+            hintText = r.Get<TMP_Text>("petunjuk");
+            root.SetActive(false);
+        }
+
+        /// <summary>Tata letak bawaan (dipakai untuk membuat prefab dan bila prefab belum ada).</summary>
+        public static void Layout(Transform parent, UiRefs r)
+        {
+            var canvas = RuntimeUi.Canvas("Dialog Canvas", 90, parent);
+            var root = new GameObject("Dialog", typeof(RectTransform), typeof(Image));
             root.transform.SetParent(canvas.transform, false);
             RuntimeUi.Stretch((RectTransform)root.transform);
             root.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.35f); // menahan klik ke dunia di belakang
@@ -101,6 +118,7 @@ namespace RollingKitchen
             var box = new GameObject("Kotak", typeof(RectTransform), typeof(Image));
             box.transform.SetParent(root.transform, false);
             box.GetComponent<Image>().color = new Color(0.1f, 0.08f, 0.08f, 1f);
+            UiSkin.Tag(box, UiRole.Panel);
             var brt = (RectTransform)box.transform;
             brt.anchorMin = new Vector2(0.08f, 0f);
             brt.anchorMax = new Vector2(0.92f, 0f);
@@ -110,23 +128,29 @@ namespace RollingKitchen
 
             var p = new GameObject("Potret", typeof(RectTransform), typeof(Image));
             p.transform.SetParent(box.transform, false);
-            portrait = p.GetComponent<Image>();
             var prt = (RectTransform)p.transform;
             prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0, 0.5f);
             prt.anchoredPosition = new Vector2(24, 0);
             prt.sizeDelta = new Vector2(210, 210);
-            initial = RuntimeUi.Text(p.transform, "", 110);
+            var initial = RuntimeUi.Text(p.transform, "A", 110);
             RuntimeUi.Stretch(initial.rectTransform);
             initial.color = new Color(0f, 0f, 0f, 0.45f);
 
-            nameText = RuntimeUi.Text(box.transform, "", 34, TextAlignmentOptions.TopLeft);
+            var nameText = RuntimeUi.Text(box.transform, "Nama", 34, TextAlignmentOptions.TopLeft);
             Place(nameText.rectTransform, 260, -20, 50);
             nameText.color = new Color(1f, 0.85f, 0.4f);
-            bodyText = RuntimeUi.Text(box.transform, "", 30, TextAlignmentOptions.TopLeft);
+            var bodyText = RuntimeUi.Text(box.transform, "Isi dialog", 30, TextAlignmentOptions.TopLeft);
             Place(bodyText.rectTransform, 260, -74, 140);
-            hintText = RuntimeUi.Text(box.transform, "", 20, TextAlignmentOptions.BottomRight);
+            var hintText = RuntimeUi.Text(box.transform, "Klik / E / Spasi: lanjut", 20, TextAlignmentOptions.BottomRight);
             Place(hintText.rectTransform, 260, -224, 30);
             hintText.color = new Color(1f, 1f, 1f, 0.5f);
+
+            r.Set("root", root);
+            r.Set("potret", p.GetComponent<Image>());
+            r.Set("inisial", initial);
+            r.Set("nama", nameText);
+            r.Set("isi", bodyText);
+            r.Set("petunjuk", hintText);
             root.SetActive(false);
         }
 

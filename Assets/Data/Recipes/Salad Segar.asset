@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Salad Segar
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.RecipeData
   displayName: Salad Segar
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 24a2eb3443620bf4582d53c01bccd7ea, type: 3}
   isSpecial: 0
   sellPrice: 45
   tool: 2

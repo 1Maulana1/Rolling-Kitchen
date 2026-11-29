@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sup Sayur
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.RecipeData
   displayName: Sup Sayur
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ef4fb5fb42977fa458bcbe2697315a5a, type: 3}
   isSpecial: 0
   sellPrice: 35
   tool: 1

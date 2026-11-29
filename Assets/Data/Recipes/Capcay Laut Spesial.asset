@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Capcay Laut Spesial
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.RecipeData
   displayName: Capcay Laut Spesial
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6998f02f0e65d9e41820cec553e43968, type: 3}
   isSpecial: 1
   sellPrice: 70
   tool: 1

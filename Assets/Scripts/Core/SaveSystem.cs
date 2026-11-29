@@ -10,8 +10,9 @@ namespace RollingKitchen
     public class SaveData
     {
         // Versi 2: hari beli per kelompok stok, upgrade alat, statistik, flag cerita.
-        // Simpanan versi 1 tetap bisa dimuat (field baru bernilai bawaan).
-        public int version = 2;
+        // Versi 3: level upgrade food truck (kapasitas stok).
+        // Simpanan versi lama tetap bisa dimuat (field baru bernilai bawaan).
+        public int version = 3;
         public string savedAt;
 
         public int day;
@@ -23,6 +24,7 @@ namespace RollingKitchen
         public int failedDays;
         public int experimentFails;
         public bool introSeen;
+        public int truckLevel;
 
         public List<ItemCount> inventory = new List<ItemCount>();
         public List<string> recipes = new List<string>();

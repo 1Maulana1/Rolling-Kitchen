@@ -9,7 +9,7 @@ namespace RollingKitchen
     /// <summary>
     /// Menu jeda (Esc) di Rumah, Pasar, dan Food Truck: Lanjut, Options, Keluar ke Title.
     /// Esc hanya membuka menu bila tidak ada panel lain yang terbuka (panel itu memakai Esc untuk menutup diri).
-    /// Dibuat otomatis sekali dan hidup lintas scene; UI-nya dibangun dari kode.
+    /// Dibuat otomatis sekali dan hidup lintas scene; tampilannya dari prefab Resources/UI/PauseMenu.
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
@@ -90,83 +90,42 @@ namespace RollingKitchen
                 : "Mode uji: progres tidak disimpan.";
         }
 
-        // ---------- UI ----------
+        // ---------- UI (prefab Resources/UI/PauseMenu, bisa diedit di Editor) ----------
+
+        public const string PrefabName = "PauseMenu";
 
         private void Build()
         {
-            var canvasGo = new GameObject("Pause Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 100;
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-
-            root = new GameObject("Jeda", typeof(RectTransform), typeof(Image));
-            root.transform.SetParent(canvasGo.transform, false);
-            Stretch((RectTransform)root.transform);
-            root.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
-
-            var panel = new GameObject("Panel", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
-            panel.transform.SetParent(root.transform, false);
-            panel.GetComponent<Image>().color = new Color(0.1f, 0.08f, 0.08f, 1f);
-            var prt = (RectTransform)panel.transform;
-            prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f);
-            prt.sizeDelta = new Vector2(520, 440);
-            var v = panel.GetComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(32, 32, 28, 28);
-            v.spacing = 16f;
-            v.childControlWidth = v.childControlHeight = true;
-            v.childForceExpandWidth = true;
-            v.childForceExpandHeight = false;
-
-            var title = Text(panel.transform, "Jeda", 44);
-            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 70f;
-
-            Button(panel.transform, "Lanjut", new Color(0.2f, 0.6f, 0.3f), Resume, true);
-            Button(panel.transform, "Options", new Color(0.35f, 0.35f, 0.4f), () => OptionsMenu.Open(), true);
-            quitLabel = Button(panel.transform, "Keluar ke Title", new Color(0.75f, 0.25f, 0.2f), QuitToTitle, true);
-
-            noteLabel = Text(panel.transform, "", 22);
-            noteLabel.color = new Color(1f, 1f, 1f, 0.6f);
-            noteLabel.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f;
-
+            var r = UiPrefab.Spawn(PrefabName, transform, Layout);
+            root = r.Get<GameObject>("root");
+            r.Get<Button>("lanjut").onClick.AddListener(Resume);
+            r.Get<Button>("options").onClick.AddListener(() => OptionsMenu.Open());
+            r.Get<Button>("keluar").onClick.AddListener(QuitToTitle);
+            quitLabel = r.Get<TextMeshProUGUI>("keluarLabel");
+            noteLabel = r.Get<TextMeshProUGUI>("catatan");
             root.SetActive(false);
         }
 
-        private static TextMeshProUGUI Text(Transform parent, string text, float size)
+        /// <summary>Tata letak bawaan (dipakai untuk membuat prefab dan bila prefab belum ada).</summary>
+        public static void Layout(Transform parent, UiRefs r)
         {
-            var go = new GameObject(text, typeof(RectTransform), typeof(TextMeshProUGUI));
-            go.transform.SetParent(parent, false);
-            var t = go.GetComponent<TextMeshProUGUI>();
-            t.text = text;
-            t.fontSize = size;
-            t.alignment = TextAlignmentOptions.Center;
-            t.color = Color.white;
-            t.raycastTarget = false;
-            return t;
-        }
+            var canvas = RuntimeUi.Canvas("Pause Canvas", 100, parent);
+            var root = RuntimeUi.Backdrop(canvas.transform, "Jeda");
+            var panel = RuntimeUi.Panel(root.transform, new Vector2(520, 440), new Color(0.1f, 0.08f, 0.08f, 1f), 32, 16f);
+            RuntimeUi.Text(panel, "Jeda", 44, TextAlignmentOptions.Center, 70f);
+            var lanjut = RuntimeUi.Button(panel, "Lanjut", new Color(0.2f, 0.6f, 0.3f), null, 64f, 28f);
+            var options = RuntimeUi.Button(panel, "Options", new Color(0.35f, 0.35f, 0.4f), null, 64f, 28f);
+            var keluar = RuntimeUi.Button(panel, "Keluar ke Title", new Color(0.75f, 0.25f, 0.2f), null, 64f, 28f);
+            var note = RuntimeUi.Text(panel, "", 22, TextAlignmentOptions.Center, 34f);
+            note.color = new Color(1f, 1f, 1f, 0.6f);
 
-        private static TextMeshProUGUI Button(Transform parent, string label, Color color, UnityEngine.Events.UnityAction onClick, bool interactable)
-        {
-            var go = new GameObject(label, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
-            go.transform.SetParent(parent, false);
-            go.GetComponent<Image>().color = color;
-            go.GetComponent<LayoutElement>().preferredHeight = 64f;
-            var b = go.GetComponent<Button>();
-            b.interactable = interactable;
-            if (onClick != null) b.onClick.AddListener(onClick);
-            var t = Text(go.transform, label, 28);
-            Stretch(t.rectTransform);
-            return t;
-        }
-
-        private static void Stretch(RectTransform rt)
-        {
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            r.Set("root", root);
+            r.Set("lanjut", lanjut);
+            r.Set("options", options);
+            r.Set("keluar", keluar);
+            r.Set("keluarLabel", RuntimeUi.Label(keluar));
+            r.Set("catatan", note);
+            root.SetActive(false);
         }
     }
 }

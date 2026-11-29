@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3029116443087921863}
   - component: {fileID: 7720969003233571503}
   - component: {fileID: 4741173613096616044}
+  - component: {fileID: 760184726948440967}
   m_Layer: 0
   m_Name: ShelfItem
   m_TagString: Untagged
@@ -144,6 +145,19 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &760184726948440967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1023840571426443441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7001c0ab8b43ca14781dab960e9ac2d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.UiSkinTarget
+  role: 2
 --- !u!1 &6613836478025669728
 GameObject:
   m_ObjectHideFlags: 0

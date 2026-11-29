@@ -8,7 +8,7 @@ namespace RollingKitchen
 {
     /// <summary>
     /// Pemandu lintas scene: cutscene pembuka saat pertama masuk Rumah, petunjuk tutorial teks di hari 1-2,
-    /// dan peringatan bahan basi di Rumah pagi hari. Dibuat otomatis; UI dari kode.
+    /// dan peringatan bahan basi di Rumah pagi hari. Dibuat otomatis; tampilannya dari prefab Resources/UI/SceneGuide.
     /// </summary>
     public class SceneGuide : MonoBehaviour
     {
@@ -35,7 +35,8 @@ namespace RollingKitchen
         {
             // Petunjuk disembunyikan saat panel/cutscene/menu jeda terbuka (isinya diperbarui tiap scene dimuat).
             if (!box) return;
-            bool hide = DialogueOverlay.IsOpen || InfoPanel.IsOpen || PauseMenu.IsPaused || OptionsMenu.IsOpen;
+            bool hide = DialogueOverlay.IsOpen || InfoPanel.IsOpen || PauseMenu.IsPaused || OptionsMenu.IsOpen
+                        || GameInput.Locked; // panel pedagang, Toko Alat, Eksperimen Dapur sedang terbuka
             var cg = box.GetComponent<CanvasGroup>();
             cg.alpha = hide ? 0f : 1f;
         }
@@ -56,6 +57,8 @@ namespace RollingKitchen
 
             if (scene == nameof(GameScene.Rumah) && !gm.IntroSeen && gm.CurrentSlot >= 0)
                 DialogueOverlay.Play(Story.Intro(gm), () => { gm.IntroSeen = true; gm.SaveCurrent(); });
+            else if (scene == nameof(GameScene.Rumah))
+                ActivityChoice.ShowIfNeeded(); // Siang-Sore: tawarkan dua kartu (Operasional / Eksperimen)
         }
 
         private static string SpoilNotice(GameManager gm)
@@ -76,7 +79,7 @@ namespace RollingKitchen
             if (scene == nameof(GameScene.Pasar))
                 return "Dekati lapak dan tekan E untuk belanja. Toko Alat ada di ruko kanan atas. Klik \"Selesai Belanja\" untuk pulang.";
             if (scene == nameof(GameScene.FoodTruck))
-                return "Klik alat > klik bahan di rak > tekan huruf QTE > klik alat (ambil) > klik hidangan > klik pelanggan. Kain = bersihkan alat.";
+                return "Seret bahan ke alat > tekan huruf QTE > seret alat ke wadah > seret hidangan ke pelanggan. Kain ke alat kotor. (Klik juga bisa.)";
             switch (gm.Phase)
             {
                 case GamePhase.Pagi: return "Pagi: belanja bahan di Pasar lewat pintu KIRI. Papan target dan buku resep ada di ruang tamu.";
@@ -85,10 +88,25 @@ namespace RollingKitchen
             }
         }
 
+        // ---------- UI (prefab Resources/UI/SceneGuide, bisa diedit di Editor) ----------
+
+        public const string PrefabName = "SceneGuide";
+
         private void Build()
         {
-            var canvas = RuntimeUi.Canvas("Panduan Canvas", 40, transform);
-            box = new GameObject("Panduan", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup),
+            var r = UiPrefab.Spawn(PrefabName, transform, Layout);
+            box = r.Get<GameObject>("kotak");
+            noticeText = r.Get<TMP_Text>("peringatan");
+            tutorialText = r.Get<TMP_Text>("tutorial");
+            if (box && !box.GetComponent<CanvasGroup>()) box.AddComponent<CanvasGroup>().blocksRaycasts = false;
+            if (box) box.SetActive(false);
+        }
+
+        /// <summary>Tata letak bawaan (dipakai untuk membuat prefab dan bila prefab belum ada).</summary>
+        public static void Layout(Transform parent, UiRefs r)
+        {
+            var canvas = RuntimeUi.Canvas("Panduan Canvas", 40, parent);
+            var box = new GameObject("Panduan", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup),
                 typeof(ContentSizeFitter), typeof(CanvasGroup));
             box.transform.SetParent(canvas.transform, false);
             box.GetComponent<Image>().color = new Color(0.05f, 0.05f, 0.07f, 0.82f);
@@ -106,9 +124,12 @@ namespace RollingKitchen
             v.childForceExpandHeight = false;
             box.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            noticeText = RuntimeUi.Text(box.transform, "", 24);
+            var noticeText = RuntimeUi.Text(box.transform, "Peringatan bahan basi", 24);
             noticeText.color = new Color(1f, 0.65f, 0.3f);
-            tutorialText = RuntimeUi.Text(box.transform, "", 22);
+            var tutorialText = RuntimeUi.Text(box.transform, "Petunjuk tutorial", 22);
+            r.Set("kotak", box);
+            r.Set("peringatan", noticeText);
+            r.Set("tutorial", tutorialText);
             box.SetActive(false);
         }
     }

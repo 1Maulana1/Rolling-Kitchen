@@ -16,7 +16,7 @@ namespace RollingKitchen.EditorTools
     {
         private const string ScenePath = "Assets/Scenes/Rumah.unity";
         private const string RecipeDir = "Assets/Data/Recipes";
-        private const string ItemPrefabPath = "Assets/Prefabs/ExperimentItem.prefab";
+        private const string ItemPrefabPath = "Assets/Prefabs/ShelfItem.prefab"; // kotak item yang sama dengan rak Food Truck
         private const string WorldName = "Rumah World";
 
         // Latar pixel art 480x270; 25 px = 1 unit -> dunia 19.2 x 10.8 (pas satu layar, kamera diam).
@@ -52,12 +52,16 @@ namespace RollingKitchen.EditorTools
             ("Pot kanan", new Vector4(443, 228, 465, 251)),
         };
 
-        // nama resep, harga jual, bahan (nama aset di Assets/Data/Ingredients)
-        private static readonly (string name, int price, string[] items)[] SpecialRecipes =
+        // nama resep, harga jual, bahan (nama aset di Assets/Data/Ingredients).
+        // Bahan resep spesial harus berbeda dari resep dasar dengan alat yang sama (kalau sama, resep spesial
+        // menggantikan resep dasar di Food Truck), maksimal 3 bahan (slot Eksperimen Dapur), dan harganya lebih tinggi.
+        private static readonly (string name, int price, ToolType tool, float secs, string[] items)[] SpecialRecipes =
         {
-            ("Nasi Goreng Spesial", 45, new[] { "Beras", "Telur", "Bumbu" }),
-            ("Ayam Goreng Spesial", 60, new[] { "Ayam", "Bumbu", "Minyak" }),
-            ("Capcay Laut Spesial", 70, new[] { "Sayur", "Wortel", "Udang" }),
+            ("Nasi Goreng Spesial", 85, ToolType.Penggorengan, 5f, new[] { "Beras", "Telur", "Sosis" }),
+            ("Ayam Goreng Spesial", 110, ToolType.Penggorengan, 5f, new[] { "Ayam", "Bumbu", "Minyak" }),
+            ("Capcay Laut Spesial", 70, ToolType.Panci, 5f, new[] { "Sayur", "Wortel", "Udang" }),
+            ("Sop Daging Spesial", 120, ToolType.Panci, 7f, new[] { "Sapi", "Wortel", "Bumbu" }),
+            ("Cumi Goreng Spesial", 110, ToolType.Penggorengan, 6f, new[] { "Cumi", "Telur", "Minyak" }),
         };
 
         [MenuItem("Rolling Kitchen/Build Rumah")]
@@ -72,10 +76,11 @@ namespace RollingKitchen.EditorTools
 
             BuildPasarScene.CreateIngredients();
             BuildPasarScene.CreateSquareSprite();
-            CreateItemPrefab();
+            BuildFoodTruckScene.CreateItemPrefab();
             CreateRecipes();
 
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            if (!BuildGuard.Allow("Rumah", Object.FindAnyObjectByType<ExperimentView>() != null)) return;
 
             // Muat ulang aset dari disk setelah scene terbuka (aset baru di-unload saat pindah scene).
             var square = AssetDatabase.LoadAssetAtPath<Sprite>(BuildPasarScene.SquarePath);
@@ -84,7 +89,7 @@ namespace RollingKitchen.EditorTools
             var background = ArtLayout.ImportSprite(BackgroundPath, Art.Ppu);
             if (square == null || itemPrefab == null || background == null || System.Array.Exists(recipes, r => r == null))
             {
-                Debug.LogError("Gagal memuat sprite, prefab ExperimentItem, latar Rumah, atau resep contoh.");
+                Debug.LogError("Gagal memuat sprite, prefab ShelfItem, latar Rumah, atau resep contoh.");
                 return;
             }
 
@@ -108,7 +113,7 @@ namespace RollingKitchen.EditorTools
             BuildPasarScene.BuildEventSystem();
 
             var player = BuildWorld(square, background, out var station);
-            BuildCanvas(player, station, itemPrefab, recipes);
+            BuildCanvas(player, station, itemPrefab, recipes, square);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -133,6 +138,8 @@ namespace RollingKitchen.EditorTools
                     r.displayName = SpecialRecipes[i].name;
                     r.sellPrice = SpecialRecipes[i].price;
                     r.isSpecial = true;
+                    r.tool = SpecialRecipes[i].tool;
+                    r.cookSeconds = SpecialRecipes[i].secs;
                     var entries = new RecipeData.Entry[SpecialRecipes[i].items.Length];
                     for (int k = 0; k < entries.Length; k++)
                     {
@@ -146,22 +153,6 @@ namespace RollingKitchen.EditorTools
             }
             AssetDatabase.SaveAssets();
             return list;
-        }
-
-        private static Button CreateItemPrefab()
-        {
-            var existing = AssetDatabase.LoadAssetAtPath<Button>(ItemPrefabPath);
-            if (existing != null) return existing;
-
-            var root = new GameObject("ExperimentItem", typeof(RectTransform), typeof(Image), typeof(Button));
-            root.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.12f);
-            var label = BuildPasarScene.MakeText(root.transform, "Label", 22, TextAlignmentOptions.Left, 0f);
-            BuildPasarScene.Stretch(label.rectTransform);
-            label.rectTransform.offsetMin = new Vector2(12, 0);
-
-            var prefab = PrefabUtility.SaveAsPrefabAsset(root, ItemPrefabPath);
-            Object.DestroyImmediate(root);
-            return prefab.GetComponent<Button>();
         }
 
         // ---------- Dunia ----------
@@ -239,7 +230,7 @@ namespace RollingKitchen.EditorTools
 
         // ---------- UI ----------
 
-        private static void BuildCanvas(PlayerController2D player, KitchenStation station, Button itemPrefab, RecipeData[] recipes)
+        private static void BuildCanvas(PlayerController2D player, KitchenStation station, Button itemPrefab, RecipeData[] recipes, Sprite square)
         {
             var canvasGo = BuildPasarScene.CreateCanvasWithHud("WASD / Panah: gerak   E: interaksi   Esc: tutup", out var prompt);
 
@@ -247,57 +238,121 @@ namespace RollingKitchen.EditorTools
             uiGo.transform.SetParent(canvasGo.transform, false);
             BuildPasarScene.Stretch((RectTransform)uiGo.transform);
 
-            var panel = new GameObject("Panel Eksperimen", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
-            panel.transform.SetParent(uiGo.transform, false);
-            panel.GetComponent<Image>().color = new Color(0.08f, 0.08f, 0.1f, 0.94f);
-            var prt = (RectTransform)panel.transform;
-            prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f);
-            prt.sizeDelta = new Vector2(780, 720);
-            var v = panel.GetComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(16, 16, 16, 16);
-            v.spacing = 8f;
-            v.childControlWidth = v.childControlHeight = true;
-            v.childForceExpandWidth = true;
-            v.childForceExpandHeight = false;
+            // Layar dapur selayar penuh. Latar dari GameArt > Experiment Background (kosong = warna dapur).
+            var screen = new GameObject("Layar Eksperimen", typeof(RectTransform), typeof(Image));
+            screen.transform.SetParent(uiGo.transform, false);
+            BuildPasarScene.Stretch((RectTransform)screen.transform);
+            var bg = screen.GetComponent<Image>();
+            bg.color = new Color(0.17f, 0.12f, 0.1f, 1f);
 
-            var title = BuildPasarScene.MakeText(panel.transform, "Judul", 34, TextAlignmentOptions.Center, 0f);
+            var title = BuildPasarScene.MakeText(screen.transform, "Judul", 44, TextAlignmentOptions.Center, 0f);
             title.text = "Eksperimen Dapur";
-            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
+            BuildPasarScene.Anchor(title.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(1000, 70));
 
-            // Daftar bahan (2 kolom).
-            var list = new GameObject("Daftar Bahan", typeof(RectTransform), typeof(GridLayoutGroup), typeof(LayoutElement));
-            list.transform.SetParent(panel.transform, false);
+            // Kiri: rak bahan (kotak bisa diklik atau diseret ke wajan).
+            var shelf = new GameObject("Rak Bahan", typeof(RectTransform), typeof(Image));
+            shelf.transform.SetParent(screen.transform, false);
+            shelf.GetComponent<Image>().color = new Color(0.1f, 0.08f, 0.08f, 0.92f);
+            UiSkin.Tag(shelf, UiRole.Panel);
+            BuildPasarScene.Anchor((RectTransform)shelf.transform, new Vector2(0, 0.5f), new Vector2(60, -10), new Vector2(640, 800));
+            var shelfTitle = BuildPasarScene.MakeText(shelf.transform, "Judul", 30, TextAlignmentOptions.Center, 0f);
+            shelfTitle.text = "Bahan";
+            BuildPasarScene.Anchor(shelfTitle.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -18), new Vector2(560, 50));
+            var list = new GameObject("Daftar Bahan", typeof(RectTransform), typeof(GridLayoutGroup));
+            list.transform.SetParent(shelf.transform, false);
+            var lrt = (RectTransform)list.transform;
+            BuildPasarScene.Stretch(lrt);
+            lrt.offsetMin = new Vector2(20, 20);
+            lrt.offsetMax = new Vector2(-20, -80);
             var grid = list.GetComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(360, 44);
-            grid.spacing = new Vector2(8, 6);
+            grid.cellSize = new Vector2(138, 150);
+            grid.spacing = new Vector2(8, 8);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = 2;
-            list.GetComponent<LayoutElement>().preferredHeight = 400f;
+            grid.constraintCount = 4;
 
-            var selected = BuildPasarScene.MakeText(panel.transform, "Terpilih", 24, TextAlignmentOptions.Left, 0f);
-            selected.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
-            var result = BuildPasarScene.MakeText(panel.transform, "Hasil", 24, TextAlignmentOptions.Left, 0f);
-            result.gameObject.AddComponent<LayoutElement>().preferredHeight = 70f;
+            // Tengah-kanan: wajan (tempat melepas bahan) dengan 3 slot bahan di atasnya.
+            var center = new Vector2(0.64f, 0.5f);
+            var slotButtons = new Button[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var s = new GameObject($"Slot {i + 1}", typeof(RectTransform), typeof(Image), typeof(Button));
+                s.transform.SetParent(screen.transform, false);
+                s.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.14f);
+                UiSkin.Tag(s, UiRole.Slot);
+                BuildPasarScene.Anchor((RectTransform)s.transform, center, new Vector2((i - 1) * 180, 270), new Vector2(150, 150));
+                ((RectTransform)s.transform).pivot = new Vector2(0.5f, 0.5f);
+                var sl = BuildPasarScene.MakeText(s.transform, "Label", 22, TextAlignmentOptions.Center, 0f);
+                sl.enableAutoSizing = true;
+                sl.fontSizeMin = 12;
+                sl.fontSizeMax = 22;
+                BuildPasarScene.Stretch(sl.rectTransform);
+                slotButtons[i] = s.GetComponent<Button>();
+            }
 
-            // Baris tombol: Masak + Tutup.
-            var buttons = new GameObject("Tombol", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
-            buttons.transform.SetParent(panel.transform, false);
-            buttons.GetComponent<LayoutElement>().preferredHeight = 56f;
-            var h = buttons.GetComponent<HorizontalLayoutGroup>();
-            h.spacing = 16f;
-            h.childControlWidth = h.childControlHeight = true;
-            h.childForceExpandWidth = true;
+            var pot = new GameObject("Wajan", typeof(RectTransform), typeof(Image));
+            pot.transform.SetParent(screen.transform, false);
+            pot.GetComponent<Image>().color = new Color(0.22f, 0.22f, 0.25f, 1f);
+            BuildPasarScene.Anchor((RectTransform)pot.transform, center, new Vector2(0, 40), new Vector2(520, 300));
+            ((RectTransform)pot.transform).pivot = new Vector2(0.5f, 0.5f);
+            var potLabel = BuildPasarScene.MakeText(pot.transform, "Label", 26, TextAlignmentOptions.Center, 0f);
+            potLabel.text = "Wajan\n<size=70%>seret bahan ke sini</size>";
+            potLabel.color = new Color(1f, 1f, 1f, 0.6f);
+            BuildPasarScene.Stretch(potLabel.rectTransform);
 
-            var cook = MakeButton(buttons.transform, "Masak", new Color(0.85f, 0.35f, 0.2f), out _);
-            var close = MakeButton(buttons.transform, "Tutup", new Color(0.4f, 0.4f, 0.45f), out var closeLabel);
+            // Ikon resep yang berhasil dibuka (muncul di atas wajan).
+            var resultIcon = new GameObject("Ikon Hasil", typeof(RectTransform), typeof(Image));
+            resultIcon.transform.SetParent(screen.transform, false);
+            resultIcon.GetComponent<Image>().raycastTarget = false;
+            BuildPasarScene.Anchor((RectTransform)resultIcon.transform, center, new Vector2(0, 40), new Vector2(192, 192));
+            ((RectTransform)resultIcon.transform).pivot = new Vector2(0.5f, 0.5f);
+            resultIcon.SetActive(false);
+
+            // Bar mengaduk.
+            var barBg = new GameObject("Bar Aduk", typeof(RectTransform), typeof(Image));
+            barBg.transform.SetParent(screen.transform, false);
+            barBg.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
+            BuildPasarScene.Anchor((RectTransform)barBg.transform, center, new Vector2(0, -140), new Vector2(520, 26));
+            ((RectTransform)barBg.transform).pivot = new Vector2(0.5f, 0.5f);
+            var fill = new GameObject("Isi", typeof(RectTransform), typeof(Image));
+            fill.transform.SetParent(barBg.transform, false);
+            BuildPasarScene.Stretch((RectTransform)fill.transform);
+            ((RectTransform)fill.transform).offsetMin = new Vector2(3, 3);
+            ((RectTransform)fill.transform).offsetMax = new Vector2(-3, -3);
+            var fillImg = fill.GetComponent<Image>();
+            fillImg.sprite = square;
+            fillImg.color = new Color(1f, 0.75f, 0.25f);
+            fillImg.type = Image.Type.Filled;
+            fillImg.fillMethod = Image.FillMethod.Horizontal;
+            fillImg.fillAmount = 0f;
+
+            var result = BuildPasarScene.MakeText(screen.transform, "Hasil", 26, TextAlignmentOptions.Center, 0f);
+            BuildPasarScene.Anchor(result.rectTransform, center, new Vector2(0, -230), new Vector2(1000, 130));
+            result.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            result.enableAutoSizing = true;
+            result.fontSizeMin = 16;
+            result.fontSizeMax = 26;
+
+            var cook = MakeButton(screen.transform, "Masak", new Color(0.85f, 0.35f, 0.2f), out _);
+            BuildPasarScene.Anchor((RectTransform)cook.transform, new Vector2(center.x, 0), new Vector2(-170, 60), new Vector2(300, 84));
+            ((RectTransform)cook.transform).pivot = new Vector2(0.5f, 0f);
+            var close = MakeButton(screen.transform, "Tutup", new Color(0.4f, 0.4f, 0.45f), out var closeLabel);
+            BuildPasarScene.Anchor((RectTransform)close.transform, new Vector2(center.x, 0), new Vector2(170, 60), new Vector2(300, 84));
+            ((RectTransform)close.transform).pivot = new Vector2(0.5f, 0f);
 
             var view = uiGo.GetComponent<ExperimentView>();
             var vso = new SerializedObject(view);
-            vso.FindProperty("panelRoot").objectReferenceValue = panel;
+            vso.FindProperty("panelRoot").objectReferenceValue = screen;
+            vso.FindProperty("background").objectReferenceValue = bg;
             vso.FindProperty("itemParent").objectReferenceValue = list.transform;
             vso.FindProperty("itemButtonPrefab").objectReferenceValue = itemPrefab;
-            vso.FindProperty("selectedText").objectReferenceValue = selected;
+            var sp = vso.FindProperty("slots");
+            sp.arraySize = slotButtons.Length;
+            for (int i = 0; i < slotButtons.Length; i++) sp.GetArrayElementAtIndex(i).objectReferenceValue = slotButtons[i];
+            vso.FindProperty("pot").objectReferenceValue = pot.GetComponent<Image>();
+            vso.FindProperty("potLabel").objectReferenceValue = potLabel;
+            vso.FindProperty("progressFill").objectReferenceValue = fillImg;
             vso.FindProperty("resultText").objectReferenceValue = result;
+            vso.FindProperty("resultIcon").objectReferenceValue = resultIcon.GetComponent<Image>();
             vso.FindProperty("cookButton").objectReferenceValue = cook;
             vso.FindProperty("closeLabel").objectReferenceValue = closeLabel;
             var rp = vso.FindProperty("specialRecipes");
@@ -322,6 +377,7 @@ namespace RollingKitchen.EditorTools
             var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
             go.GetComponent<Image>().color = color;
+            UiSkin.Tag(go, UiRole.Button);
             label = BuildPasarScene.MakeText(go.transform, "Label", 26, TextAlignmentOptions.Center, 0f);
             label.text = text;
             BuildPasarScene.Stretch(label.rectTransform);

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Bumbu
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.IngredientData
   displayName: Bumbu
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d0ff2a74889acc0488a770f54da32a90, type: 3}
   category: 3
   buyPrice: 6
   shelfLifeDays: 0

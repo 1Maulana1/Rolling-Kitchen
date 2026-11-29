@@ -11,6 +11,7 @@ namespace RollingKitchen
     /// <summary>
     /// Layar Food Truck (first-person, dimainkan dengan mouse + QTE keyboard).
     /// Alur: ambil bahan dari rak -> masukkan ke alat -> alat memasak (QTE) -> hidangan ke wadah -> sajikan ke pelanggan.
+    /// Tiap langkah bisa dengan klik, atau seret: bahan ke alat, kain ke alat kotor, alat (siap) ke wadah, hidangan ke pelanggan.
     /// Siang-Sore = mode ringan (pelanggan sedikit, sabar lama, 1 QTE). Malam = mode penuh.
     /// </summary>
     public class FoodTruckController : MonoBehaviour
@@ -28,6 +29,8 @@ namespace RollingKitchen
             public GameObject qtePrompt;
             public TMP_Text qteText;
             public Button qteButton;
+            [Tooltip("Ikon hidangan yang sedang dimasak/siap (opsional).")]
+            public Image dishIcon;
 
             [NonSerialized] public ToolState state;
             [NonSerialized] public List<IngredientData> contents;
@@ -44,9 +47,15 @@ namespace RollingKitchen
         public class CustomerSlot
         {
             public GameObject root;
+            [Tooltip("Tombol sosok pelanggan (klik/lepas hidangan di sini). Image-nya diisi gambar dari GameArt.")]
             public Button button;
+            public Image figure;
+            [Tooltip("Kepala + badan kotak, dipakai bila GameArt belum punya gambar pelanggan.")]
+            public GameObject fallback;
+            public Image fallbackBody;
             public TMP_Text nameText;
             public TMP_Text orderText;
+            public Image orderIcon;
             public Image patienceFill;
 
             [NonSerialized] public bool active;
@@ -78,10 +87,22 @@ namespace RollingKitchen
         [SerializeField] private Button continueButton;
         [Tooltip("Area ikon skill koki (tombol dibuat dari kode).")]
         [SerializeField] private RectTransform skillArea;
+        [Tooltip("Tombol skill: [0] Tangan Cepat, [1] Tenang (dibuat builder, bisa diedit di scene).")]
+        [SerializeField] private Button[] skillButtons;
 
         [Header("Data")]
-        [Tooltip("Semua resep (dasar + spesial). Spesial hanya muncul bila sudah terbuka.")]
+        [Tooltip("Cadangan bila ItemDatabase belum ada. Normalnya menu diambil dari ItemDatabase (semua aset resep), jadi resep baru langsung ikut.")]
         [SerializeField] private RecipeData[] allRecipes;
+
+        // Semua resep (dasar + spesial) dari ItemDatabase; spesial hanya masuk menu bila sudah terbuka.
+        private RecipeData[] AllRecipes
+        {
+            get
+            {
+                var db = ItemDatabase.Instance;
+                return db != null && db.recipes != null && db.recipes.Length > 0 ? db.recipes : allRecipes;
+            }
+        }
 
         [Header("Penyetelan")]
         [SerializeField] private float nightSeconds = 100f;
@@ -158,7 +179,7 @@ namespace RollingKitchen
             // Hanya untuk uji scene langsung (GameManager "(uji)"): beri stok bila kosong.
             if (gm.name.Contains("(uji)") && !gm.Inventory.Items.Any()) GrantTestStock();
 
-            foreach (var r in allRecipes)
+            foreach (var r in AllRecipes)
                 if (r != null && (!r.isSpecial || gm.Recipes.IsUnlocked(r))) menu.Add(r);
 
             foreach (var t in tools)
@@ -169,14 +190,35 @@ namespace RollingKitchen
                 t.qteButton.onClick.AddListener(() => ResolveQte(slot, true));
                 t.qtePrompt.SetActive(false);
                 if (t.highlight) t.highlight.enabled = false;
+
+                // Seret: bahan/kain dilepas di alat; hidangan siap diseret dari alat ke wadah.
+                t.button.gameObject.AddComponent<DropZone>().OnDrop = src => OnDropOnTool(slot, src);
+                var drag = t.button.gameObject.AddComponent<DragSource>();
+                drag.Payload = slot;
+                drag.CanDrag = () =>
+                {
+                    if (slot.state != ToolState.Done || slot.recipe == null) return false;
+                    drag.GhostSprite = slot.recipe.icon;
+                    drag.GhostText = slot.recipe.displayName;
+                    return true;
+                };
             }
             for (int i = 0; i < customers.Length; i++)
             {
                 int idx = i;
                 customers[i].button.onClick.AddListener(() => OnCustomerClicked(idx));
+                customers[i].root.AddComponent<DropZone>().OnDrop = src => OnDropOnCustomer(idx, src);
                 customers[i].root.SetActive(false);
             }
             clothButton.onClick.AddListener(OnClothClicked);
+            var clothDrag = clothButton.gameObject.AddComponent<DragSource>();
+            clothDrag.Payload = ClothPayload;
+            clothDrag.GhostText = "Kain";
+
+            // Wadah menerima hidangan yang diseret dari alat.
+            var wadahImage = dishParent.GetComponent<Image>();
+            if (wadahImage) wadahImage.raycastTarget = true;
+            dishParent.gameObject.AddComponent<DropZone>().OnDrop = OnDropOnWadah;
             continueButton.onClick.AddListener(Continue);
             summaryPanel.SetActive(false);
 
@@ -198,7 +240,7 @@ namespace RollingKitchen
 
         private void GrantTestStock()
         {
-            foreach (var r in allRecipes)
+            foreach (var r in AllRecipes)
             {
                 if (r == null || r.ingredients == null) continue;
                 foreach (var e in r.ingredients) gm.Inventory.Add(e.ingredient, 5);
@@ -257,8 +299,8 @@ namespace RollingKitchen
                 string who = Names[UnityEngine.Random.Range(0, Names.Length)];
                 free.nameText.text = $"{who} <size=80%><color=#FFD24D>{CustomerTypes.Label(free.type)}</color></size>";
                 free.orderText.text = free.order.displayName;
-                var body = free.button.GetComponent<Image>();
-                if (body) body.color = CustomerTypes.BodyColor(free.type);
+                ShowOrderIcon(free);
+                ApplyLook(free);
                 free.root.SetActive(true);
                 RefreshTickets();
             }
@@ -341,6 +383,77 @@ namespace RollingKitchen
             c.root.SetActive(false);
             RebuildDishes();
             RefreshTickets();
+        }
+
+        // Gambar pelanggan dari GameArt sesuai tipenya; bila kosong, kepala + badan kotak berwarna sesuai tipe.
+        private static void ApplyLook(CustomerSlot c)
+        {
+            var art = GameArt.Instance;
+            var look = art != null ? art.PickCustomer(c.type) : null;
+            if (c.figure)
+            {
+                c.figure.sprite = look;
+                c.figure.preserveAspect = true;
+                c.figure.color = look != null ? Color.white : new Color(1f, 1f, 1f, 0f); // tetap bisa diklik walau tak terlihat
+            }
+            if (c.fallback) c.fallback.SetActive(look == null);
+            if (c.fallbackBody) c.fallbackBody.color = CustomerTypes.BodyColor(c.type);
+        }
+
+        // Ikon pesanan di papan atas kepala; teks digeser bila ikonnya ada.
+        private static void ShowOrderIcon(CustomerSlot c)
+        {
+            var icon = c.order != null ? c.order.icon : null;
+            if (c.orderIcon)
+            {
+                c.orderIcon.sprite = icon;
+                c.orderIcon.preserveAspect = true;
+                c.orderIcon.gameObject.SetActive(icon != null);
+            }
+            if (c.orderText) c.orderText.margin = new Vector4(icon != null && c.orderIcon ? 48f : 0f, 0f, 0f, 0f);
+        }
+
+        // ---------------- Seret dengan mouse ----------------
+
+        private static readonly object ClothPayload = new object();
+
+        private void OnDropOnTool(ToolSlot slot, DragSource src)
+        {
+            if (finished || src == null) return;
+            if (src.Payload is IngredientData item)
+            {
+                if (slot.state == ToolState.Dirty) { Say("Alat kotor! Seret kain ke alat ini dulu."); return; }
+                if (slot.state != ToolState.Idle && slot.state != ToolState.Filling) { Say("Alat ini sedang tidak bisa diisi."); return; }
+                Select(slot);
+                AddIngredient(item);
+            }
+            else if (src.Payload == ClothPayload)
+            {
+                if (slot.state != ToolState.Dirty) { Say("Alat ini tidak kotor."); return; }
+                slot.state = ToolState.Idle;
+                Say("Alat dibersihkan.");
+                RefreshTools();
+            }
+        }
+
+        private void OnDropOnWadah(DragSource src)
+        {
+            if (finished || src == null) return;
+            if (src.Payload is ToolSlot t && t.state == ToolState.Done) OnToolClicked(t);
+        }
+
+        private void OnDropOnCustomer(int index, DragSource src)
+        {
+            if (finished || src == null) return;
+            if (src.Payload is Dish d)
+            {
+                int i = dishes.IndexOf(d);
+                if (i < 0) return;
+                selectedDish = i;
+                OnCustomerClicked(index);
+            }
+            else if (src.Payload is ToolSlot) Say("Pindahkan hidangan ke wadah dulu, lalu seret ke pelanggan.");
+            else if (src.Payload is IngredientData) Say("Pelanggan butuh hidangan matang, bukan bahan mentah.");
         }
 
         private void RefreshTickets()
@@ -519,6 +632,14 @@ namespace RollingKitchen
             {
                 if (t.highlight) t.highlight.enabled = t == selectedTool;
                 if (t.progress && t.state != ToolState.Cooking) t.progress.fillAmount = t.state == ToolState.Done ? 1f : 0f;
+                if (t.dishIcon)
+                {
+                    var icon = (t.state == ToolState.Cooking || t.state == ToolState.Done) && t.recipe != null ? t.recipe.icon : null;
+                    t.dishIcon.sprite = icon;
+                    t.dishIcon.preserveAspect = true;
+                    t.dishIcon.gameObject.SetActive(icon != null);
+                    t.dishIcon.color = t.state == ToolState.Done ? Color.white : new Color(1f, 1f, 1f, 0.6f);
+                }
                 if (!t.status) continue;
                 switch (t.state)
                 {
@@ -549,30 +670,58 @@ namespace RollingKitchen
         private void RebuildShelf()
         {
             foreach (var p in shelfParents)
-                for (int i = p.childCount - 1; i >= 0; i--) Destroy(p.GetChild(i).gameObject);
+                for (int i = p.childCount - 1; i >= 0; i--)
+                {
+                    var c = p.GetChild(i).gameObject;
+                    c.SetActive(false); // keluar dari layout sekarang; dihancurkan akhir frame
+                    Destroy(c);
+                }
 
-            foreach (var kv in gm.Inventory.Items.OrderBy(k => k.Key.displayName))
+            // Bahan yang dimiliki + bahan yang dipakai menu. Stok 0 tetap tampil, meredup (GDD: ikon meredup saat habis).
+            var shown = new HashSet<IngredientData>(gm.Inventory.Items.Select(k => k.Key));
+            foreach (var r in menu)
+                if (r.ingredients != null)
+                    foreach (var e in r.ingredients)
+                        if (e.ingredient != null) shown.Add(e.ingredient);
+
+            foreach (var item in shown.OrderBy(i => i.displayName))
             {
-                var item = kv.Key;
+                int n = gm.Inventory.Get(item);
                 var parent = shelfParents[Mathf.Min(ShelfIndex(item.category), shelfParents.Length - 1)];
                 var b = Instantiate(listItemPrefab, parent);
-                b.GetComponentInChildren<TMP_Text>().text = $"{item.displayName}\nx{kv.Value}";
-                // Bahan yang basi setelah hari ini: ikon berubah warna sebagai peringatan.
-                if (gm.Inventory.CountExpiringAfter(item, gm.Day) > 0) b.GetComponent<Image>().color = new Color(1f, 0.65f, 0.3f, 0.95f);
+                b.name = item.displayName;
+                // Bahan yang basi setelah hari ini: kotak/angka oranye sebagai peringatan.
+                bool expiring = n > 0 && gm.Inventory.CountExpiringAfter(item, gm.Day) > 0;
+                ItemTile.Set(b, item.icon, item.displayName, $"x{n}", n == 0, expiring);
                 b.onClick.AddListener(() => AddIngredient(item));
+                var drag = b.gameObject.AddComponent<DragSource>();
+                drag.Payload = item;
+                drag.GhostText = item.displayName;
             }
         }
 
         private void RebuildDishes()
         {
-            foreach (var b in dishButtons) if (b) Destroy(b);
+            foreach (var b in dishButtons)
+                if (b)
+                {
+                    b.SetActive(false);
+                    Destroy(b);
+                }
             dishButtons.Clear();
             for (int i = 0; i < dishes.Count; i++)
             {
                 int idx = i;
+                var dish = dishes[i];
                 var b = Instantiate(listItemPrefab, dishParent);
-                b.GetComponentInChildren<TMP_Text>().text = (selectedDish == i ? "> " : "") + dishes[i].recipe.displayName;
+                b.name = dish.recipe.displayName;
+                bool selected = selectedDish == i;
+                ItemTile.Set(b, dish.recipe.icon, (selected ? "> " : "") + dish.recipe.displayName, "");
+                if (selected && dish.recipe.icon != null) b.GetComponent<Image>().color = new Color(1f, 0.9f, 0.2f, 0.45f);
                 b.onClick.AddListener(() => { selectedDish = selectedDish == idx ? -1 : idx; RebuildDishes(); });
+                var drag = b.gameObject.AddComponent<DragSource>();
+                drag.Payload = dish;
+                drag.GhostText = dish.recipe.displayName;
                 dishButtons.Add(b.gameObject);
             }
         }
@@ -653,18 +802,32 @@ namespace RollingKitchen
 
         // ---------------- Skill koki ----------------
 
-        private void BuildSkills()
+        /// <summary>Isi area skill dengan tombol skill (builder); kode memakai tombol yang sudah ada di scene.</summary>
+        public static Button[] LayoutSkills(RectTransform area)
         {
-            if (!skillArea) return;
-            var h = skillArea.GetComponent<HorizontalLayoutGroup>();
-            if (!h) h = skillArea.gameObject.AddComponent<HorizontalLayoutGroup>();
+            var h = area.GetComponent<HorizontalLayoutGroup>();
+            if (!h) h = area.gameObject.AddComponent<HorizontalLayoutGroup>();
             h.spacing = 12f;
             h.childControlWidth = h.childControlHeight = true;
             h.childForceExpandWidth = h.childForceExpandHeight = true;
-            foreach (var s in new[] { quickHands, calm })
+            return new[]
             {
-                var skill = s;
-                skill.button = RuntimeUi.Button(skillArea, skill.name, RuntimeUi.Blue, () => Activate(skill), 0f, 22f);
+                RuntimeUi.Button(area, "Tangan Cepat", RuntimeUi.Blue, null, 0f, 22f),
+                RuntimeUi.Button(area, "Tenang", RuntimeUi.Blue, null, 0f, 22f),
+            };
+        }
+
+        private void BuildSkills()
+        {
+            if (!skillArea) return;
+            // Scene lama tanpa tombol skill tersimpan: buat dari kode.
+            if (skillButtons == null || skillButtons.Length < 2 || !skillButtons[0] || !skillButtons[1]) skillButtons = LayoutSkills(skillArea);
+            var list = new[] { quickHands, calm };
+            for (int i = 0; i < list.Length; i++)
+            {
+                var skill = list[i];
+                skill.button = skillButtons[i];
+                skill.button.onClick.AddListener(() => Activate(skill));
                 skill.label = RuntimeUi.Label(skill.button);
             }
             RefreshSkills();

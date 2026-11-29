@@ -7,7 +7,7 @@ namespace RollingKitchen
 {
     /// <summary>
     /// Panel teks modal sederhana (judul + isi + tombol) untuk papan target, buku resep, dan ringkasan akhir.
-    /// Esc atau tombol menutupnya. Hidup lintas scene; dibangun dari kode sekali.
+    /// Esc atau tombol menutupnya. Hidup lintas scene; tampilannya dari prefab Resources/UI (bisa diedit di Editor).
     /// </summary>
     public class InfoPanel : MonoBehaviour
     {
@@ -52,18 +52,39 @@ namespace RollingKitchen
             if (root.activeSelf && escCloses && kb != null && kb.escapeKey.wasPressedThisFrame) Close();
         }
 
+        // ---------- UI (prefab Resources/UI/InfoPanel, bisa diedit di Editor) ----------
+
+        public const string PrefabName = "InfoPanel";
+
         private void Build()
         {
-            var canvas = RuntimeUi.Canvas("Info Canvas", 80, transform);
-            root = RuntimeUi.Backdrop(canvas.transform, "Info");
+            var r = UiPrefab.Spawn(PrefabName, transform, Layout);
+            root = r.Get<GameObject>("root");
+            title = r.Get<TMP_Text>("judul");
+            body = r.Get<TMP_Text>("isi");
+            buttonLabel = r.Get<TMP_Text>("tombolLabel");
+            r.Get<UnityEngine.UI.Button>("tombol").onClick.AddListener(Close);
+            root.SetActive(false);
+        }
+
+        /// <summary>Tata letak bawaan (dipakai untuk membuat prefab dan bila prefab belum ada).</summary>
+        public static void Layout(Transform parent, UiRefs r)
+        {
+            var canvas = RuntimeUi.Canvas("Info Canvas", 80, parent);
+            var root = RuntimeUi.Backdrop(canvas.transform, "Info");
             var panel = RuntimeUi.Panel(root.transform, new Vector2(1100, 860), RuntimeUi.PanelColor, 36, 16f);
-            title = RuntimeUi.Text(panel, "", 44, TextAlignmentOptions.Center, 64f);
-            body = RuntimeUi.Text(panel, "", 28, TextAlignmentOptions.TopLeft);
+            var title = RuntimeUi.Text(panel, "Judul", 44, TextAlignmentOptions.Center, 64f);
+            var body = RuntimeUi.Text(panel, "Isi panel", 28, TextAlignmentOptions.TopLeft);
             body.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().flexibleHeight = 1f;
             body.enableAutoSizing = true;
             body.fontSizeMin = 16;
             body.fontSizeMax = 28;
-            buttonLabel = RuntimeUi.Label(RuntimeUi.Button(panel, "Tutup", RuntimeUi.Blue, Close, 64f));
+            var button = RuntimeUi.Button(panel, "Tutup", RuntimeUi.Blue, null, 64f);
+            r.Set("root", root);
+            r.Set("judul", title);
+            r.Set("isi", body);
+            r.Set("tombol", button);
+            r.Set("tombolLabel", RuntimeUi.Label(button));
             root.SetActive(false);
         }
     }

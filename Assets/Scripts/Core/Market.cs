@@ -106,12 +106,12 @@ namespace RollingKitchen
             return pool;
         }
 
-        /// <summary>Beli satu unit bahan. False bila stok pedagang habis atau uang kurang.</summary>
+        /// <summary>Beli satu unit bahan. False bila stok pedagang habis, uang kurang, atau truk penuh.</summary>
         public static bool TryBuy(IngredientData item)
         {
             var gm = GameManager.Instance;
             if (gm == null || item == null) return false;
-            if (VendorStock(item, gm.Day) <= 0) return false;
+            if (VendorStock(item, gm.Day) <= 0 || gm.StockFull) return false;
 
             int cost = GetSalePrice(item, gm.Day);
             if (gm.Money < cost) return false;
