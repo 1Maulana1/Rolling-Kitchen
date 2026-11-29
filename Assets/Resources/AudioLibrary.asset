@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9e0138c9e19fe44f82414050b8f911e, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.AudioLibrary
+  titleScreen:
+  - {fileID: 8300000, guid: a3a69a7bb67f97249ab60d099feca1d3, type: 3}
+  - {fileID: 8300000, guid: ef1d4fe2c853c68489364e06b55b51db, type: 3}
+  pagi:
+  - {fileID: 8300000, guid: f2dcb317e37706743946f674f43655bb, type: 3}
+  - {fileID: 8300000, guid: d375b8b077f238448b572e0e85268e9c, type: 3}
+  siangSore:
+  - {fileID: 8300000, guid: 0fa04a214b8e15c41ba74766421a4b9b, type: 3}
+  - {fileID: 8300000, guid: 414db5e1a71e2254cbd8a2763f5d7445, type: 3}
+  servisSiang:
+  - {fileID: 8300000, guid: 27064807c0ebb544aaa09f7e367fdf2f, type: 3}
+  - {fileID: 8300000, guid: a1ef938ad5fe24a4f8e6a572ff06ccab, type: 3}
+  malamLayer1: {fileID: 8300000, guid: c046cd66fdbf22e4d9d591cf8c3330f1, type: 3}
+  malamLayer2: {fileID: 8300000, guid: d952acd02c5778841a270e95331605a6, type: 3}
+  malamLayer3: {fileID: 8300000, guid: 88886f7905db7b949b1f43d725fa5344, type: 3}
+  eksperimenDapur:
+  - {fileID: 8300000, guid: d68be8f0078035a488d0f6fd48418163, type: 3}
+  - {fileID: 8300000, guid: 6c63906ed83412b448b11723ead68d2c, type: 3}
+  - {fileID: 8300000, guid: f68060b2b648e79459ce4bcbbeed6197, type: 3}
+  rekapHarian:
+  - {fileID: 8300000, guid: 2b233023080e99f44b8de7d9a12258c2, type: 3}
+  - {fileID: 8300000, guid: 32aee0dd8959b334a9dea952cb0916f6, type: 3}
+  menang:
+  - {fileID: 8300000, guid: 88dcd6efe43b9164e87188f8dfa7b852, type: 3}
+  - {fileID: 8300000, guid: e8fd7d4655ab1ea46a18d7cec3d0216c, type: 3}
+  kalah:
+  - {fileID: 8300000, guid: 3dfd3db8e8f10af4ba17c50777b2a2b8, type: 3}
+  - {fileID: 8300000, guid: 2881938ce4e9117469d4c279ea4f42fe, type: 3}
+  suaraPasar:
+  - {fileID: 8300000, guid: 48fd9a0791a810440939dd64df73a84f, type: 3}
+  - {fileID: 8300000, guid: 305b21e86fb0b9d498c63d80053270da, type: 3}
+  - {fileID: 8300000, guid: 78a951713d337b54e817cf054d1b6b3c, type: 3}
+  mesinFoodTruck:
+  - {fileID: 8300000, guid: 18e83308883850a468dbbf7a9f1dea98, type: 3}
+  jangkrikMalam:
+  - {fileID: 8300000, guid: a7b80d2966d43754fb02788c3b04bc8f, type: 3}
+  menggoreng:
+  - {fileID: 8300000, guid: 89232644f8444254bb5bd62877f4b765, type: 3}
+  rebus:
+  - {fileID: 8300000, guid: 1d322659a90809546938b08f0c98c865, type: 3}
+  - {fileID: 8300000, guid: f0066ff366ff5f1408c131690c48f236, type: 3}
+  potong:
+  - {fileID: 8300000, guid: a21707f1258f07a4dacf428dd7f71145, type: 3}
+  - {fileID: 8300000, guid: 940d3233291f68c4dbb8a1611f2b4ee6, type: 3}
+  - {fileID: 8300000, guid: 37c29325521185441af80e9f1ccd61fb, type: 3}
+  klik:
+  - {fileID: 8300000, guid: 9518acfd5b130b843a8231be33c12da4, type: 3}
+  - {fileID: 8300000, guid: c4e3f39dd4483414281a2fd8905c2132, type: 3}
+  bukaTutupMenu:
+  - {fileID: 8300000, guid: aac9824663f3f2949a977e80d228c94e, type: 3}
+  - {fileID: 8300000, guid: f6cad78bb13dcfa46b637aa67548fd8d, type: 3}
+  - {fileID: 8300000, guid: bfe360dc6821d6f4faf7259d9c2b33bc, type: 3}
+  - {fileID: 8300000, guid: fbb5846d77516764e8e3043c33743aec, type: 3}
+  notifikasi:
+  - {fileID: 8300000, guid: 558e2dacefdde2c4aa62d409b0227132, type: 3}
+  - {fileID: 8300000, guid: e85b8e09a7120164f824bb7ea72965e3, type: 3}
+  stokHabis:
+  - {fileID: 8300000, guid: ba2a995d84f4cb343ae363784d5a9bbb, type: 3}
+  - {fileID: 8300000, guid: 204c6feec4d510c4a8421bed7c4c8a35, type: 3}
+  uangMasuk:
+  - {fileID: 8300000, guid: f66490f6b822c3b4eb4f4ffe3648755d, type: 3}
+  - {fileID: 8300000, guid: b46f6250c64acac44b77efba4216f0c3, type: 3}
+  - {fileID: 8300000, guid: eee341691a0c8a441808eef6b9d99b61, type: 3}
+  uangKeluar:
+  - {fileID: 8300000, guid: 93538148b840e35458ca70563bc4cea4, type: 3}
+  hasilPesanan:
+  - {fileID: 8300000, guid: ecd5be1a70eec5241aaaab9188f7529e, type: 3}
+  - {fileID: 8300000, guid: 29e568a33610e6346aec63fcf8e21491, type: 3}
+  pelangganSenang:
+  - {fileID: 8300000, guid: 2317a914a302d224e84a5e56c9fa1a1a, type: 3}
+  pelangganMarah:
+  - {fileID: 8300000, guid: 3b0fbf97cac9bdd41ae809642ce2d4ff, type: 3}
+  hidanganJadi:
+  - {fileID: 8300000, guid: df47d67bb1fba914183903405853b775, type: 3}
+  - {fileID: 8300000, guid: 0a4352e7428adee40bd3435ecf017394, type: 3}
+  tombolBenar:
+  - {fileID: 8300000, guid: 3a424bf5a49cbd5419b73af0ef39f791, type: 3}
+  - {fileID: 8300000, guid: c892da616ccd10241a8bf2417138bf1e, type: 3}
+  tombolSalah:
+  - {fileID: 8300000, guid: f4cd61adffb27604393059caf56d132e, type: 3}
+  - {fileID: 8300000, guid: e2808d8cc20f95747a69961051e5e0d8, type: 3}
+  comboNaik:
+  - {fileID: 8300000, guid: ff7919f8bc236204aa3be55c262f5166, type: 3}
+  - {fileID: 8300000, guid: 6c04c943d6fc1ec409e06c9f8a5d6f42, type: 3}
+  comboPutus:
+  - {fileID: 8300000, guid: 3e41850f03aa7d64193a3886eac6dba5, type: 3}
+  - {fileID: 8300000, guid: d63651a0aef73dc4eb4cfed0cddabe7a, type: 3}
+  skillAktif:
+  - {fileID: 8300000, guid: 9b286234aca1c364bb922cf86e78fbc1, type: 3}
+  - {fileID: 8300000, guid: 1e81c3a12e4dfc84d955267173188e93, type: 3}
+  tuang:
+  - {fileID: 8300000, guid: 8fcc295df56e2fd4c9ccd9ef25ee000f, type: 3}
+  panciBerdenting:
+  - {fileID: 8300000, guid: 0dd6e12b91d9c124ca585dc798bc3d4a, type: 3}
+  - {fileID: 8300000, guid: 740a0647450091a4e81ac06db6e5115a, type: 3}
+  aduk:
+  - {fileID: 8300000, guid: 3a6cf83b5eb3a9d4f8adf85f179109af, type: 3}
+  - {fileID: 8300000, guid: d55674d405b5d58458006a2403b1bb29, type: 3}
+  eksperimenMenunggu:
+  - {fileID: 8300000, guid: 9bf27920b100abe4a81d27c10d910dac, type: 3}
+  eksperimenBerhasil:
+  - {fileID: 8300000, guid: 21f9db490a674354496fab6a619d7aac, type: 3}
+  - {fileID: 8300000, guid: c676cfdf4bce66947b256546a3e78a74, type: 3}
+  eksperimenGagal:
+  - {fileID: 8300000, guid: 8464a49d8d008b14dbe009c4a825bfcd, type: 3}

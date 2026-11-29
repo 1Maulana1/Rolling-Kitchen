@@ -34,11 +34,13 @@ namespace RollingKitchen
             instance.onClose = closed;
             instance.escCloses = escCloses;
             instance.root.SetActive(true);
+            AudioManager.Play(Sfx.BukaTutupMenu);
             GameInput.Locked = true;
         }
 
         private void Close()
         {
+            AudioManager.Play(Sfx.BukaTutupMenu);
             root.SetActive(false);
             GameInput.Locked = false;
             var cb = onClose;

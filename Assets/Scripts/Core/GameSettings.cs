@@ -22,11 +22,11 @@ namespace RollingKitchen
             set { PlayerPrefs.SetFloat(KeyBgm, Mathf.Clamp01(value)); PlayerPrefs.Save(); }
         }
 
-        /// <summary>Volume efek; juga dipakai sebagai volume AudioListener sampai ada mixer terpisah.</summary>
+        /// <summary>Volume efek suara dan suasana (AudioManager membaca nilai ini).</summary>
         public static float SfxVolume
         {
             get => PlayerPrefs.GetFloat(KeySfx, 0.8f);
-            set { PlayerPrefs.SetFloat(KeySfx, Mathf.Clamp01(value)); PlayerPrefs.Save(); AudioListener.volume = SfxVolume; }
+            set { PlayerPrefs.SetFloat(KeySfx, Mathf.Clamp01(value)); PlayerPrefs.Save(); }
         }
 
         public static int TextScaleIndex
@@ -76,7 +76,6 @@ namespace RollingKitchen
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Init()
         {
-            AudioListener.volume = SfxVolume;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
         }

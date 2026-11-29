@@ -1460,7 +1460,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Audio menyusul; pengaturan volume sudah disimpan.
+  m_text: Musik = lagu latar. Efek = suara masak, tombol, dan suasana.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
   m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}

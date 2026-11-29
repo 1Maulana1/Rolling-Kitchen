@@ -71,11 +71,13 @@ namespace RollingKitchen
 
             panelRoot.SetActive(true);
             GameInput.Locked = true;
+            AudioManager.Play(Sfx.BukaTutupMenu);
             RefreshAll();
         }
 
         public void Close()
         {
+            if (IsOpen) AudioManager.Play(Sfx.BukaTutupMenu);
             currentZone = null;
             if (panelRoot) panelRoot.SetActive(false);
             GameInput.Locked = false;
@@ -96,7 +98,7 @@ namespace RollingKitchen
         // Harga & sisa stok ikut diperbarui lewat event Inventory.Changed (dipicu setelah pembelian dicatat).
         private void Buy(IngredientData item)
         {
-            if (!Market.TryBuy(item) || currentZone == null) return;
+            if (!Market.TryBuy(item) || currentZone == null) { AudioManager.Play(Sfx.StokHabis); return; }
 
             // Pembelian pertama di lapak ini hari ini: pedagang mungkin membocorkan petunjuk resep spesial.
             string hint = ExperimentHints.TryVendorHint(gm, currentZone.Category);
@@ -104,6 +106,7 @@ namespace RollingKitchen
             {
                 hintsToday[currentZone.Category] = hint;
                 ShowHint(hint);
+                AudioManager.Play(Sfx.Notifikasi);
             }
         }
 

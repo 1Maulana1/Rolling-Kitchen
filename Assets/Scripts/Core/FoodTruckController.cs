@@ -275,9 +275,12 @@ namespace RollingKitchen
             if (queuedMessage != null && (queuedDelay -= Time.deltaTime) <= 0f)
             {
                 Say(queuedMessage, HintSeconds);
+                AudioManager.Play(Sfx.Notifikasi);
                 queuedMessage = null;
             }
             if (comboText) comboText.text = combo > 1 ? $"Combo x{combo}" : "";
+            ComboSound();
+            UpdateMusicIntensity();
         }
 
         // ---------------- Pelanggan ----------------
@@ -322,6 +325,7 @@ namespace RollingKitchen
                     gm.Stats.customersLost++;
                     combo = 0;
                     Say($"{FirstLine(c.nameText.text)} pergi karena kelamaan menunggu.");
+                    AudioManager.Play(Sfx.PelangganMarah);
                     RefreshTickets();
                 }
             }
@@ -343,6 +347,7 @@ namespace RollingKitchen
                 int half = Mathf.Max(1, basePay / 2);
                 gm.AddRevenue(half);
                 gm.Stats.wrongServes++;
+                AudioManager.Play(Sfx.PelangganMarah);
                 revenue += half;
                 served++;
                 combo = 0;
@@ -357,6 +362,7 @@ namespace RollingKitchen
                 int pay = basePay + tip;
                 gm.AddRevenue(pay);
                 gm.Stats.customersServed++;
+                AudioManager.Play(Sfx.PelangganSenang);
                 gm.Stats.AddDish(dish.recipe);
                 revenue += pay;
                 served++;
@@ -432,6 +438,7 @@ namespace RollingKitchen
                 if (slot.state != ToolState.Dirty) { Say("Alat ini tidak kotor."); return; }
                 slot.state = ToolState.Idle;
                 Say("Alat dibersihkan.");
+                AudioManager.Play(Sfx.PanciBerdenting, 0.6f);
                 RefreshTools();
             }
         }
@@ -480,6 +487,7 @@ namespace RollingKitchen
                 case ToolState.Done:
                     if (dishes.Count >= maxDishes) { Say("Wadah penuh."); return; }
                     dishes.Add(new Dish { recipe = slot.recipe, quality = slot.quality });
+                    AudioManager.Play(Sfx.PanciBerdenting, 0.6f);
                     slot.state = ToolState.Dirty;
                     slot.recipe = null;
                     slot.contents.Clear();
@@ -515,6 +523,7 @@ namespace RollingKitchen
             if (!gm.Inventory.TryConsume(item)) return;
 
             selectedTool.contents.Add(item);
+            AudioManager.Play(Sfx.Tuang, 0.7f);
             selectedTool.state = ToolState.Filling;
 
             var match = Match(selectedTool.tool, selectedTool.contents);
@@ -527,6 +536,7 @@ namespace RollingKitchen
                 selectedTool.nextQte = 0;
                 selectedTool.failStreak = 0;
                 Say($"Memasak {match.displayName}...");
+                AudioManager.StartLoop(selectedTool, CookingClips(selectedTool.tool));
             }
             RefreshTools();
         }
@@ -570,6 +580,8 @@ namespace RollingKitchen
                 if (t.qtePrompt.activeSelf) ResolveQte(t, false);
                 if (t.state != ToolState.Cooking) return;
                 t.state = ToolState.Done;
+                AudioManager.StopLoop(t);
+                AudioManager.Play(Sfx.HidanganJadi);
                 Say($"{t.recipe.displayName} siap! Klik alat untuk memindahkan ke wadah.");
                 RefreshTools();
             }
@@ -580,7 +592,8 @@ namespace RollingKitchen
             if (!t.qtePrompt.activeSelf) return;
             t.qtePrompt.SetActive(false);
             t.nextQte++;
-            if (success) { combo++; t.quality += 1f / qteCount; t.failStreak = 0; return; }
+            if (success) { AudioManager.Play(Sfx.TombolBenar); combo++; t.quality += 1f / qteCount; t.failStreak = 0; return; }
+            AudioManager.Play(Sfx.TombolSalah);
 
             combo = 0;
             t.failStreak++;
@@ -588,6 +601,7 @@ namespace RollingKitchen
             {
                 // Gosong: hidangan dibuang, alat kotor, bahan (sudah terpakai) hilang.
                 gm.Stats.burntDishes++;
+                AudioManager.StopLoop(t);
                 Say($"{t.recipe.displayName} GOSONG! Dibuang, alat kotor.");
                 t.state = ToolState.Dirty;
                 t.recipe = null;
@@ -604,6 +618,7 @@ namespace RollingKitchen
             int cleaned = 0;
             foreach (var t in tools)
                 if (t.state == ToolState.Dirty) { t.state = ToolState.Idle; cleaned++; }
+            if (cleaned > 0) AudioManager.Play(Sfx.PanciBerdenting, 0.6f);
             Say(cleaned > 0 ? "Alat dibersihkan." : "Tidak ada yang kotor.");
             RefreshTools();
         }
@@ -730,6 +745,8 @@ namespace RollingKitchen
 
         private void Finish()
         {
+            AudioManager.StopAllLoops();
+            AudioManager.Play(Sfx.HasilPesanan);
             finished = true;
             foreach (var c in customers)
             {
@@ -860,6 +877,7 @@ namespace RollingKitchen
             if (!s.unlocked) { Say($"{s.name} terbuka mulai hari {(s == quickHands ? GameManager.QuickHandsDay : GameManager.CalmDay)}."); return; }
             if (s.used) { Say($"{s.name} sudah dipakai di servis ini."); return; }
             s.used = true;
+            AudioManager.Play(Sfx.SkillAktif);
             s.timeLeft = skillSeconds;
             Say($"{s.name} aktif: {s.desc} selama {skillSeconds:0} detik!");
             RefreshSkills();
@@ -876,6 +894,40 @@ namespace RollingKitchen
                 s.label.text = $"{s.name}\n<size=75%>{state}</size>";
                 s.button.interactable = s.unlocked && (!s.used || s.Active); // tetap terang selama aktif
                 s.button.GetComponent<Image>().color = s.Active ? new Color(1f, 0.75f, 0.2f) : RuntimeUi.Blue;
+            }
+        }
+
+        // ---------- Suara ----------
+
+        private int lastCombo;
+
+        // Combo naik (mulai x2) atau putus setelah sempat x2 ke atas.
+        private void ComboSound()
+        {
+            if (combo == lastCombo) return;
+            if (combo > lastCombo && combo >= 2) AudioManager.Play(Sfx.ComboNaik);
+            else if (combo == 0 && lastCombo >= 2) AudioManager.Play(Sfx.ComboPutus);
+            lastCombo = combo;
+        }
+
+        // Musik Malam berlapis: lapisan 2 saat ramai/combo, lapisan 3 saat combo tinggi atau waktu hampir habis.
+        private void UpdateMusicIntensity()
+        {
+            if (!night) return;
+            int active = customers.Count(c => c.active);
+            int level = (active >= 2 || combo >= 2 ? 1 : 0) + (combo >= 4 || timeLeft < 20f ? 1 : 0);
+            AudioManager.SetNightIntensity(level);
+        }
+
+        private static AudioClip[] CookingClips(ToolType tool)
+        {
+            var lib = AudioLibrary.Instance;
+            if (lib == null) return null;
+            switch (tool)
+            {
+                case ToolType.Penggorengan: return lib.menggoreng;
+                case ToolType.Panci: return lib.rebus;
+                default: return lib.potong;
             }
         }
 

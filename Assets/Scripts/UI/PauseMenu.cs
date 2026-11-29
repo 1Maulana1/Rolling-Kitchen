@@ -55,6 +55,7 @@ namespace RollingKitchen
 
         public void Pause()
         {
+            AudioManager.Play(Sfx.BukaTutupMenu);
             IsPaused = true;
             Time.timeScale = 0f;
             GameInput.Locked = true;
@@ -64,6 +65,7 @@ namespace RollingKitchen
 
         public void Resume()
         {
+            if (IsPaused) AudioManager.Play(Sfx.BukaTutupMenu);
             IsPaused = false;
             Time.timeScale = 1f;
             GameInput.Locked = false;

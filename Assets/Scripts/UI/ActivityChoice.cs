@@ -51,11 +51,13 @@ namespace RollingKitchen
             instance.Refresh(gm);
             instance.root.SetActive(true);
             instance.openedFrame = Time.frameCount;
+            AudioManager.Play(Sfx.Notifikasi);
             GameInput.Locked = true;
         }
 
         private void Close()
         {
+            AudioManager.Play(Sfx.BukaTutupMenu);
             root.SetActive(false);
             GameInput.Locked = false;
         }

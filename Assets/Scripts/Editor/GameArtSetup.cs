@@ -56,6 +56,42 @@ namespace RollingKitchen.EditorTools
         }
     }
 
+    /// <summary>
+    /// Suara di Assets/Audio: musik dan suasana (BGM, SFX/Ambient) di-stream dari disk agar hemat memori;
+    /// efek pendek dimuat langsung supaya tanpa jeda. Hanya saat pertama diimpor.
+    /// </summary>
+    public class AudioImport : AssetPostprocessor
+    {
+        private void OnPreprocessAudio()
+        {
+            if (!assetPath.StartsWith("Assets/Audio/") || !assetImporter.importSettingsMissing) return;
+            AudioImportSettings.Apply((AudioImporter)assetImporter, assetPath);
+        }
+    }
+
+    public static class AudioImportSettings
+    {
+        public static bool IsLong(string path) => path.Contains("/BGM/") || path.Contains("/Ambient/");
+
+        public static void Apply(AudioImporter imp, string path)
+        {
+            var s = imp.defaultSampleSettings;
+            if (IsLong(path))
+            {
+                s.loadType = AudioClipLoadType.Streaming;
+                s.compressionFormat = AudioCompressionFormat.Vorbis;
+                s.quality = 0.6f;
+            }
+            else
+            {
+                s.loadType = AudioClipLoadType.DecompressOnLoad;
+                s.compressionFormat = AudioCompressionFormat.Vorbis;
+                s.quality = 0.7f;
+            }
+            imp.defaultSampleSettings = s;
+        }
+    }
+
     /// <summary>Bangun ulang semua scene dari kode (dipakai juga dari baris perintah: -executeMethod).</summary>
     public static class BuildAllScenes
     {

@@ -36,10 +36,12 @@ namespace RollingKitchen
             instance.SyncResolution();
             instance.Refresh();
             instance.root.SetActive(true);
+            AudioManager.Play(Sfx.BukaTutupMenu);
         }
 
         public void Close()
         {
+            AudioManager.Play(Sfx.BukaTutupMenu);
             root.SetActive(false);
             closedFrame = Time.frameCount;
             var cb = onClose;
@@ -141,7 +143,7 @@ namespace RollingKitchen
             RuntimeUi.Text(panel, "Options", 44, TextAlignmentOptions.Center, 64f);
             Stepper(panel, r, "musik");
             Stepper(panel, r, "efek");
-            RuntimeUi.Text(panel, "Audio menyusul; pengaturan volume sudah disimpan.", 20, TextAlignmentOptions.Center, 28f)
+            RuntimeUi.Text(panel, "Musik = lagu latar. Efek = suara masak, tombol, dan suasana.", 20, TextAlignmentOptions.Center, 28f)
                 .color = new Color(1f, 1f, 1f, 0.55f);
             Stepper(panel, r, "resolusi");
             var full = RuntimeUi.Button(panel, "Layar penuh", RuntimeUi.Gray, null, 56f, 26f);

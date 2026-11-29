@@ -25,6 +25,7 @@ namespace RollingKitchen
             if (root == null) Build();
             root.SetActive(true);
             GameInput.Locked = true;
+            AudioManager.Play(Sfx.BukaTutupMenu);
             noteText.text = "";
             gm.MoneyChanged += OnMoney;
             Refresh();
@@ -33,6 +34,7 @@ namespace RollingKitchen
         public void Close()
         {
             if (root == null || !root.activeSelf) return;
+            AudioManager.Play(Sfx.BukaTutupMenu);
             root.SetActive(false);
             GameInput.Locked = false;
             if (gm != null) gm.MoneyChanged -= OnMoney;
@@ -54,6 +56,7 @@ namespace RollingKitchen
                 noteText.text = $"{t} naik ke level {gm.Upgrades.Level(t)}!";
             else
                 noteText.text = price > gm.Money ? "Uang tidak cukup." : "Tidak bisa dibeli.";
+                AudioManager.Play(Sfx.StokHabis);
             Refresh();
         }
 
@@ -64,6 +67,7 @@ namespace RollingKitchen
                 noteText.text = $"Food truck naik ke level {gm.TruckLevel}! Kapasitas stok jadi {gm.StockCapacity}.";
             else
                 noteText.text = price > gm.Money ? "Uang tidak cukup." : "Tidak bisa dibeli.";
+                AudioManager.Play(Sfx.StokHabis);
             Refresh();
         }
 

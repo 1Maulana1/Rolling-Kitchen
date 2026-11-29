@@ -76,6 +76,9 @@ namespace RollingKitchen
             if (closeLabel) closeLabel.text = "Tutup";
             panelRoot.SetActive(true);
             GameInput.Locked = true;
+            AudioManager.Play(Sfx.BukaTutupMenu);
+            var lib = AudioLibrary.Instance;
+            if (lib != null) AudioManager.SetMusicOverride(lib.eksperimenDapur);
             Refresh();
         }
 
@@ -85,6 +88,8 @@ namespace RollingKitchen
             if (stirring) return;
             panelRoot.SetActive(false);
             GameInput.Locked = false;
+            AudioManager.Play(Sfx.BukaTutupMenu);
+            AudioManager.ClearMusicOverride();
             if (cooked && gm != null) gm.AdvancePhase();
             cooked = false;
         }
@@ -100,6 +105,8 @@ namespace RollingKitchen
         {
             stirring = true;
             if (resultText) resultText.text = "Mengaduk...";
+            AudioManager.Play(Sfx.Aduk);
+            AudioManager.Play(Sfx.EksperimenMenunggu, 0.6f);
             UpdateButtons();
             for (float t = 0f; t < stirSeconds; t += Time.deltaTime)
             {
@@ -126,6 +133,7 @@ namespace RollingKitchen
             if (success)
             {
                 gm.Recipes.Unlock(match);
+                AudioManager.Play(Sfx.EksperimenBerhasil);
                 resultText.text = $"Berhasil! Resep Spesial terbuka: <color=#FFD24D>{match.displayName}</color>";
                 if (resultIcon && match.icon)
                 {
@@ -140,6 +148,7 @@ namespace RollingKitchen
                 resultText.text = match != null
                     ? "Hampir! Kombinasinya tepat, tapi kali ini gagal. Bahan terbuang.\nPercobaan berikutnya lebih mungkin berhasil."
                     : "Gagal. Bahan terbuang.";
+                AudioManager.Play(Sfx.EksperimenGagal);
             }
 
             cooked = true;
