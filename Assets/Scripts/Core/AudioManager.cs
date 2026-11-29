@@ -224,22 +224,37 @@ namespace RollingKitchen
             ambient.volume = GameSettings.SfxVolume * AmbientLevel;
             foreach (var l in loops.Values) if (l) l.volume = GameSettings.SfxVolume * LoopLevel;
 
-            ClickSound();
+            PointerSounds();
         }
 
-        // Bunyi klik untuk tombol/kotak item yang bisa ditekan, di mana pun (termasuk yang dibuat kode).
+        // Bunyi hover dan klik untuk tombol/kotak item yang bisa ditekan, di mana pun (termasuk yang dibuat kode).
         private static readonly List<RaycastResult> hits = new List<RaycastResult>();
-        private void ClickSound()
+        private Selectable hovered;
+        private Vector2 lastPointer = new Vector2(-1f, -1f);
+
+        private void PointerSounds()
         {
             var mouse = Mouse.current;
             var es = EventSystem.current;
-            if (mouse == null || es == null || !mouse.leftButton.wasPressedThisFrame) return;
-            var data = new PointerEventData(es) { position = mouse.position.ReadValue() };
+            if (mouse == null || es == null) { hovered = null; return; }
+            var pos = mouse.position.ReadValue();
+            bool pressed = mouse.leftButton.wasPressedThisFrame;
+            if (!pressed && pos == lastPointer) return; // kursor diam: tidak perlu raycast ulang
+            lastPointer = pos;
+
+            var data = new PointerEventData(es) { position = pos };
             hits.Clear();
             es.RaycastAll(data, hits);
-            if (hits.Count == 0) return;
-            var sel = hits[0].gameObject.GetComponentInParent<Selectable>();
-            if (sel != null && sel.IsInteractable()) Play(Sfx.Klik, 0.7f);
+            var sel = hits.Count > 0 ? hits[0].gameObject.GetComponentInParent<Selectable>() : null;
+            if (sel != null && !sel.IsInteractable()) sel = null;
+
+            // Hover: saat kursor masuk ke tombol baru (tidak saat sedang menyeret).
+            if (sel != hovered)
+            {
+                hovered = sel;
+                if (sel != null && DragSource.Current == null && !pressed) Play(Sfx.Hover, 0.35f);
+            }
+            if (pressed && sel != null) Play(Sfx.Klik, 0.7f);
         }
 
         // ---------- API ----------

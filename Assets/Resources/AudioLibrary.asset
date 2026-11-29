@@ -60,6 +60,11 @@ MonoBehaviour:
   klik:
   - {fileID: 8300000, guid: 9518acfd5b130b843a8231be33c12da4, type: 3}
   - {fileID: 8300000, guid: c4e3f39dd4483414281a2fd8905c2132, type: 3}
+  hover:
+  - {fileID: 8300000, guid: b46aa0e7eac9c854c9cd5ec963e6d31d, type: 3}
+  angkat:
+  - {fileID: 8300000, guid: 6681edf783b1855438aac3d2aae9cf54, type: 3}
+  - {fileID: 8300000, guid: 4d0d78e6a0fdab94182cf42033f65e87, type: 3}
   bukaTutupMenu:
   - {fileID: 8300000, guid: aac9824663f3f2949a977e80d228c94e, type: 3}
   - {fileID: 8300000, guid: f6cad78bb13dcfa46b637aa67548fd8d, type: 3}

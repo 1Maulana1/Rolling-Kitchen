@@ -5,7 +5,7 @@ namespace RollingKitchen
     /// <summary>Efek suara yang dipakai game. Tiap efek boleh punya beberapa variasi (dipilih acak).</summary>
     public enum Sfx
     {
-        Klik, BukaTutupMenu, Notifikasi, StokHabis,
+        Klik, Hover, Angkat, BukaTutupMenu, Notifikasi, StokHabis,
         UangMasuk, UangKeluar, HasilPesanan,
         PelangganSenang, PelangganMarah, HidanganJadi,
         TombolBenar, TombolSalah, ComboNaik, ComboPutus, SkillAktif,
@@ -46,6 +46,10 @@ namespace RollingKitchen
 
         [Header("Efek suara")]
         public AudioClip[] klik;
+        [Tooltip("Kursor masuk ke tombol atau kotak item yang bisa ditekan.")]
+        public AudioClip[] hover;
+        [Tooltip("Item mulai diseret (bahan, hidangan, kain, alat).")]
+        public AudioClip[] angkat;
         public AudioClip[] bukaTutupMenu;
         public AudioClip[] notifikasi;
         public AudioClip[] stokHabis;
@@ -85,6 +89,8 @@ namespace RollingKitchen
             switch (s)
             {
                 case Sfx.Klik: return klik;
+                case Sfx.Hover: return hover;
+                case Sfx.Angkat: return angkat;
                 case Sfx.BukaTutupMenu: return bukaTutupMenu;
                 case Sfx.Notifikasi: return notifikasi;
                 case Sfx.StokHabis: return stokHabis;

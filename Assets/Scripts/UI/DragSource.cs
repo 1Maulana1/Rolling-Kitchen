@@ -36,6 +36,7 @@ namespace RollingKitchen
 
             dragging = true;
             Current = this;
+            AudioManager.Play(Sfx.Angkat, 0.6f);
             e.eligibleForClick = false; // lepas di atas diri sendiri tidak jadi klik
             var c = GetComponentInParent<Canvas>();
             rootCanvas = c != null ? c.rootCanvas : null;
