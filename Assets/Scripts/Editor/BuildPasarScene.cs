@@ -24,18 +24,22 @@ namespace RollingKitchen.EditorTools
         // Latar pixel art 960x400 (versi polos: lapak slot tanpa dagangan); 32 px = 1 unit -> dunia 30 x 12.5.
         internal const string BackgroundPath = "Assets/Art/Backgrounds/bg-pasar-tradisional-polos.png";
         private const string GoodsDir = "Assets/Art/Pasar";
+        private const string ToolShopSignPath = "Assets/Art/Props/papan-toko-alat.png";
         private static readonly ArtLayout Art = new ArtLayout(960, 400, 32);
 
         private static readonly (string name, int price, IngredientCategory cat)[] Samples =
         {
             ("Sayur", 8, IngredientCategory.Sayur), ("Wortel", 7, IngredientCategory.Sayur),
             ("Bayam", 5, IngredientCategory.Sayur), ("Tomat", 9, IngredientCategory.Sayur),
+            ("Tempe", 6, IngredientCategory.Sayur), ("Tahu", 5, IngredientCategory.Sayur),
+            ("Cabai", 4, IngredientCategory.Sayur),
             ("Ayam", 25, IngredientCategory.Daging), ("Sapi", 40, IngredientCategory.Daging),
             ("Sosis", 18, IngredientCategory.Daging),
             ("Ikan", 22, IngredientCategory.Ikan), ("Udang", 30, IngredientCategory.Ikan),
             ("Cumi", 28, IngredientCategory.Ikan),
             ("Beras", 10, IngredientCategory.Lainnya), ("Telur", 12, IngredientCategory.Lainnya),
             ("Bumbu", 6, IngredientCategory.Lainnya), ("Minyak", 15, IngredientCategory.Lainnya),
+            ("Santan", 8, IngredientCategory.Lainnya), ("Kecap Manis", 7, IngredientCategory.Lainnya),
         };
 
         // ----- Denah dari gambar latar (piksel, asal kiri-atas) -----
@@ -339,6 +343,12 @@ namespace RollingKitchen.EditorTools
             shop.transform.position = Art.ToWorld(895, 98);
             shop.AddComponent<ToolShop>();
 
+            // Papan nama bergambar bila ada (Assets/Art/Props); bila tidak, kotak cokelat + teks.
+            if (File.Exists(ToolShopSignPath))
+            {
+                Art.Picture(shop.transform, "Papan Toko Alat", ArtLayout.ImportSprite(ToolShopSignPath, Art.Ppu), Art.ToWorld(895, 74), 1);
+                return;
+            }
             var plate = MakeBlock(shop.transform, square, "Papan Toko Alat", Art.ToWorld(895, 74), new Vector2(2.4f, 0.42f),
                 new Color(0.25f, 0.16f, 0.1f), 0f, 1, false);
             var label = new GameObject("Teks");

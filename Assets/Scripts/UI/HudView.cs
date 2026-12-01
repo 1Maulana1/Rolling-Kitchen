@@ -248,6 +248,9 @@ namespace RollingKitchen
                     irt.anchorMax = new Vector2(0.6f, 1f);
                     irt.offsetMin = new Vector2(3, 3);
                     irt.offsetMax = new Vector2(0, -3);
+                    // Nama bahan muncul di sebelah kursor saat ikonnya disorot.
+                    bg.raycastTarget = true;
+                    HoverName.Set(bg.gameObject, item.displayName);
                 }
                 var label = RuntimeUi.Text(bg.transform, "", 16);
                 label.textWrappingMode = TextWrappingModes.NoWrap;

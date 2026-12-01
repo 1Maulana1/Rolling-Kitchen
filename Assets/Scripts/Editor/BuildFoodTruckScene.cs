@@ -31,6 +31,8 @@ namespace RollingKitchen.EditorTools
             ("Sup Sayur", 35, ToolType.Panci, 5f, new[] { "Sayur", "Wortel" }),
             ("Salad Segar", 45, ToolType.Talenan, 4f, new[] { "Sayur", "Tomat", "Wortel" }),
             ("Urap Bayam", 40, ToolType.Talenan, 4f, new[] { "Bayam", "Wortel", "Bumbu" }),
+            ("Orek Tempe", 45, ToolType.Penggorengan, 5f, new[] { "Tempe", "Kecap Manis", "Cabai" }),
+            ("Tahu Goreng", 35, ToolType.Penggorengan, 4f, new[] { "Tahu", "Minyak" }),
         };
 
         [MenuItem("Rolling Kitchen/Build Food Truck")]
@@ -252,7 +254,7 @@ namespace RollingKitchen.EditorTools
 
         private static void BuildUi(Sprite square, Sprite background, Button itemPrefab, RecipeData[] recipes)
         {
-            var canvasGo = BuildPasarScene.CreateCanvasWithHud("Q/W/E/R: QTE   Spasi: skill koki   Esc: jeda", out _);
+            var canvasGo = BuildPasarScene.CreateCanvasWithHud("Q/W/E/R: QTE   Esc: jeda", out _);
             var root = canvasGo.transform;
 
             // Food Truck sudah punya rak sendiri: bar stok HUD tidak perlu.
@@ -326,9 +328,6 @@ namespace RollingKitchen.EditorTools
             var wadahLabel = BuildPasarScene.MakeText(root, "Label Wadah", 18, TextAlignmentOptions.BottomLeft, 0f);
             Place(wadahLabel.rectTransform, 370, 196, 478, 205);
             wadahLabel.text = "Wadah: klik hidangan, lalu pelanggan";
-
-            // Skill koki: meja kiri bawah (tombol dibuat FoodTruckController).
-            var skillArea = Panel(root, square, "Skill", 6, 212, 152, 252, new Color(0f, 0f, 0f, 0f), false);
 
             // Teks status.
             var timer = BuildPasarScene.MakeText(root, "Waktu", 30, TextAlignmentOptions.Center, 0f);
@@ -404,11 +403,6 @@ namespace RollingKitchen.EditorTools
             so.FindProperty("summaryPanel").objectReferenceValue = summary;
             so.FindProperty("summaryText").objectReferenceValue = sText;
             so.FindProperty("continueButton").objectReferenceValue = cont.GetComponent<Button>();
-            so.FindProperty("skillArea").objectReferenceValue = skillArea.transform;
-            var skillButtons = FoodTruckController.LayoutSkills((RectTransform)skillArea.transform);
-            var sbp = so.FindProperty("skillButtons");
-            sbp.arraySize = skillButtons.Length;
-            for (int i = 0; i < skillButtons.Length; i++) sbp.GetArrayElementAtIndex(i).objectReferenceValue = skillButtons[i];
             var rp = so.FindProperty("allRecipes");
             rp.arraySize = recipes.Length;
             for (int i = 0; i < recipes.Length; i++) rp.GetArrayElementAtIndex(i).objectReferenceValue = recipes[i];

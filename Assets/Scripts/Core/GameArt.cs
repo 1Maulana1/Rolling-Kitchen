@@ -4,7 +4,7 @@ namespace RollingKitchen
 {
     /// <summary>
     /// Semua gambar yang bisa diganti tanpa mengubah kode atau scene: tombol, panel, kotak item,
-    /// pelanggan, latar Rekap, bintang, dan layar Eksperimen Dapur. Ada satu aset di Resources/GameArt.
+    /// pelanggan, potret, ikon Toko Alat, latar Rekap, bintang, dan layar Eksperimen Dapur. Ada satu aset di Resources/GameArt.
     /// Slot yang kosong memakai tampilan bawaan (kotak warna), jadi game tetap jalan tanpa gambar.
     /// Ikon bahan dan masakan tidak di sini: isi kolom Icon di tiap aset bahan/resep (Assets/Data).
     /// </summary>
@@ -49,6 +49,40 @@ namespace RollingKitchen
                 default: list = customerPemilih; break;
             }
             return Pick(list) ?? Pick(customers);
+        }
+
+        [Header("Potret (dialog, panel pedagang, Toko Alat), sekitar 48 x 48 piksel")]
+        [Tooltip("Satu gambar per pembicara. Nama harus sama dengan yang tampil di game: Kamu, Ibu, " +
+                 "Pedagang Sayur, Pedagang Daging, Pedagang Ikan, Pedagang Bumbu, Pemilik Toko Alat.")]
+        public Portrait[] portraits;
+
+        [System.Serializable]
+        public class Portrait
+        {
+            public string speaker;
+            public Sprite sprite;
+        }
+
+        /// <summary>Potret untuk nama pembicara ini (huruf besar/kecil diabaikan), atau null.</summary>
+        public Sprite PortraitFor(string speaker)
+        {
+            if (portraits == null || string.IsNullOrEmpty(speaker)) return null;
+            foreach (var p in portraits)
+                if (p != null && p.sprite != null && string.Equals(p.speaker, speaker, System.StringComparison.OrdinalIgnoreCase))
+                    return p.sprite;
+            return null;
+        }
+
+        [Header("Toko Alat (ikon sekitar 28 x 28 piksel)")]
+        [Tooltip("Urutan sama dengan jenis alat: Penggorengan, Panci, Talenan.")]
+        public Sprite[] toolIcons = new Sprite[3];
+        public Sprite truckIcon;
+
+        /// <summary>Ikon alat ini, atau null.</summary>
+        public Sprite ToolIcon(ToolType t)
+        {
+            int i = (int)t;
+            return toolIcons != null && i < toolIcons.Length ? toolIcons[i] : null;
         }
 
         [Header("Rekap")]

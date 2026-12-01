@@ -18,6 +18,7 @@ namespace RollingKitchen.EditorTools
         private const string RecipeDir = "Assets/Data/Recipes";
         private const string ItemPrefabPath = "Assets/Prefabs/ShelfItem.prefab"; // kotak item yang sama dengan rak Food Truck
         private const string WorldName = "Rumah World";
+        private const string TargetBoardPath = "Assets/Art/Props/papan-target.png";
 
         // Latar pixel art 480x270; 25 px = 1 unit -> dunia 19.2 x 10.8 (pas satu layar, kamera diam).
         private const string BackgroundPath = "Assets/Art/Backgrounds/bg-rumah-v2.png";
@@ -62,6 +63,8 @@ namespace RollingKitchen.EditorTools
             ("Capcay Laut Spesial", 70, ToolType.Panci, 5f, new[] { "Sayur", "Wortel", "Udang" }),
             ("Sop Daging Spesial", 120, ToolType.Panci, 7f, new[] { "Sapi", "Wortel", "Bumbu" }),
             ("Cumi Goreng Spesial", 110, ToolType.Penggorengan, 6f, new[] { "Cumi", "Telur", "Minyak" }),
+            ("Rendang", 140, ToolType.Panci, 8f, new[] { "Sapi", "Santan", "Cabai" }),
+            ("Opor Ayam", 115, ToolType.Panci, 7f, new[] { "Ayam", "Santan", "Bumbu" }),
         };
 
         [MenuItem("Rolling Kitchen/Build Rumah")]
@@ -184,19 +187,11 @@ namespace RollingKitchen.EditorTools
             bed.AddComponent<Bed>();
 
             // Papan target: papan gabus di dinding ruang tamu (di atas meja makan), dibaca dari bawahnya.
-            var board = BuildPasarScene.MakeBlock(world.transform, square, "Papan Target (gambar)", Art.ToWorld(150, 117),
-                new Vector2(1.6f, 0.5f), new Color(0.62f, 0.42f, 0.24f), 0f, 1, false);
-            var boardText = new GameObject("Teks");
-            boardText.transform.SetParent(board.transform, false);
-            boardText.transform.localScale = new Vector3(1f / 1.6f, 1f / 0.5f, 1f);
-            var bt = boardText.AddComponent<TextMeshPro>();
-            bt.text = "TARGET";
-            bt.fontSize = 2.6f;
-            bt.fontStyle = FontStyles.Bold;
-            bt.alignment = TextAlignmentOptions.Center;
-            bt.color = new Color(1f, 0.95f, 0.8f);
-            bt.sortingOrder = 2;
-            ((RectTransform)boardText.transform).sizeDelta = new Vector2(1.6f, 0.5f);
+            // Bergambar bila ada (Assets/Art/Props); bila tidak, kotak cokelat + teks.
+            if (File.Exists(TargetBoardPath))
+                Art.Picture(world.transform, "Papan Target (gambar)", ArtLayout.ImportSprite(TargetBoardPath, Art.Ppu), Art.ToWorld(150, 117), 1);
+            else
+                BuildTargetBlock(world.transform, square);
             var boardSpot = new GameObject("Papan Target");
             boardSpot.transform.SetParent(world.transform, false);
             boardSpot.transform.position = Art.ToWorld(150, 136);
@@ -210,6 +205,23 @@ namespace RollingKitchen.EditorTools
 
             // Pemain mulai di ruang tamu, dekat pintu Pasar.
             return BuildPasarScene.MakePlayer(world.transform, square, Art.ToWorld(60, 190), PlayerSprites.Ppu / Art.Ppu);
+        }
+
+        private static void BuildTargetBlock(Transform parent, Sprite square)
+        {
+            var board = BuildPasarScene.MakeBlock(parent, square, "Papan Target (gambar)", Art.ToWorld(150, 117),
+                new Vector2(1.6f, 0.5f), new Color(0.62f, 0.42f, 0.24f), 0f, 1, false);
+            var boardText = new GameObject("Teks");
+            boardText.transform.SetParent(board.transform, false);
+            boardText.transform.localScale = new Vector3(1f / 1.6f, 1f / 0.5f, 1f);
+            var bt = boardText.AddComponent<TextMeshPro>();
+            bt.text = "TARGET";
+            bt.fontSize = 2.6f;
+            bt.fontStyle = FontStyles.Bold;
+            bt.alignment = TextAlignmentOptions.Center;
+            bt.color = new Color(1f, 0.95f, 0.8f);
+            bt.sortingOrder = 2;
+            ((RectTransform)boardText.transform).sizeDelta = new Vector2(1.6f, 0.5f);
         }
 
         private static void MakeDoor(Transform parent, string name, Vector2 pos, GameScene target, string label,

@@ -31,6 +31,26 @@ MonoBehaviour:
   - {fileID: 21300000, guid: cbd9e71825aa913468843dd9afa006ce, type: 3}
   - {fileID: 21300000, guid: a98adc4c90b43484a86c76b447986c97, type: 3}
   customers: []
+  portraits:
+  - speaker: Kamu
+    sprite: {fileID: 21300000, guid: 06994c37e05546841aacab591f395217, type: 3}
+  - speaker: Ibu
+    sprite: {fileID: 21300000, guid: 254b5433c886a4e4dba101df5d36c566, type: 3}
+  - speaker: Pedagang Sayur
+    sprite: {fileID: 21300000, guid: 73282cf0bff9ba448946f04c8444015e, type: 3}
+  - speaker: Pedagang Daging
+    sprite: {fileID: 21300000, guid: 81997449dd1defe4a866f50e718a7027, type: 3}
+  - speaker: Pedagang Ikan
+    sprite: {fileID: 21300000, guid: 23503bc62ccdde449bb8d7c3f11cb0a2, type: 3}
+  - speaker: Pedagang Bumbu
+    sprite: {fileID: 21300000, guid: bf9593ea9113efb4f9d2bce60fe3c593, type: 3}
+  - speaker: Pemilik Toko Alat
+    sprite: {fileID: 21300000, guid: 7eda1cd96e7d2ac45bead91a10df3e54, type: 3}
+  toolIcons:
+  - {fileID: 21300000, guid: a6dd0d37e110c1c4da19b2e9f606d83e, type: 3}
+  - {fileID: 21300000, guid: 8ca88a95d3456724b8538bcc2be77f68, type: 3}
+  - {fileID: 21300000, guid: d3654f59a5ac3774fb3c175bde8296fa, type: 3}
+  truckIcon: {fileID: 21300000, guid: efa515fb78bcc3a419123ce2cd36c052, type: 3}
   rekapBackground: {fileID: 21300000, guid: cf14c9eff17cd8f46aafdd0cc5fb905a, type: 3}
   starFull: {fileID: 21300000, guid: 43efe28d8ac03de4bad20fb85433ce6b, type: 3}
   starEmpty: {fileID: 21300000, guid: a0eadfbe671608b4caa4e533eaf45ac7, type: 3}

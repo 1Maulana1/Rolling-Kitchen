@@ -55,8 +55,7 @@ namespace RollingKitchen
             if (gm.Upgrades.TryBuy(gm, t, perk))
                 noteText.text = $"{t} naik ke level {gm.Upgrades.Level(t)}!";
             else
-                noteText.text = price > gm.Money ? "Uang tidak cukup." : "Tidak bisa dibeli.";
-                AudioManager.Play(Sfx.StokHabis);
+                Fail(price);
             Refresh();
         }
 
@@ -66,9 +65,15 @@ namespace RollingKitchen
             if (gm.TryBuyTruckUpgrade())
                 noteText.text = $"Food truck naik ke level {gm.TruckLevel}! Kapasitas stok jadi {gm.StockCapacity}.";
             else
-                noteText.text = price > gm.Money ? "Uang tidak cukup." : "Tidak bisa dibeli.";
-                AudioManager.Play(Sfx.StokHabis);
+                Fail(price);
             Refresh();
+        }
+
+        // Pembelian gagal: beri tahu alasannya dan bunyikan suara gagal (hanya saat gagal).
+        private void Fail(int price)
+        {
+            noteText.text = price > gm.Money ? "Uang tidak cukup." : "Tidak bisa dibeli.";
+            AudioManager.Play(Sfx.StokHabis);
         }
 
         private void Refresh()
@@ -78,10 +83,11 @@ namespace RollingKitchen
             RuntimeUi.Clear(list);
 
             // Food truck: kapasitas stok bahan (berapa unit bahan yang bisa dibawa).
+            var art = GameArt.Instance;
             int tl = gm.TruckLevel;
-            RuntimeUi.Text(list, $"<b>Food Truck</b>  Lv {tl}/{GameManager.TruckMaxLevel}  " +
-                                 $"<color=#BBBBBB>(kapasitas stok {gm.StockCapacity} bahan)</color>",
-                26, TextAlignmentOptions.Left, 40f);
+            RuntimeUi.IconHeading(list, art != null ? art.truckIcon : null,
+                $"<b>Food Truck</b>  Lv {tl}/{GameManager.TruckMaxLevel}  " +
+                $"<color=#BBBBBB>(kapasitas stok {gm.StockCapacity} bahan)</color>", 26, HeadingHeight);
             var truckRow = RuntimeUi.Row(list, 60f);
             int truckPrice = gm.NextTruckPrice;
             if (truckPrice < 0) RuntimeUi.Text(truckRow, "Level maksimal", 24);
@@ -95,8 +101,8 @@ namespace RollingKitchen
                 int lv = gm.Upgrades.Level(t);
                 string perks = lv == 0 ? "belum di-upgrade" : lv >= ToolUpgrades.MaxLevel ? "masak cepat + QTE longgar"
                              : ToolUpgrades.Name(gm.Upgrades.Perk(t)).ToLower();
-                RuntimeUi.Text(list, $"<b>{t}</b>  Lv {lv}/{ToolUpgrades.MaxLevel}  <color=#BBBBBB>({perks})</color>",
-                    26, TextAlignmentOptions.Left, 40f);
+                RuntimeUi.IconHeading(list, art != null ? art.ToolIcon(t) : null,
+                    $"<b>{t}</b>  Lv {lv}/{ToolUpgrades.MaxLevel}  <color=#BBBBBB>({perks})</color>", 26, HeadingHeight);
 
                 var row = RuntimeUi.Row(list, 60f);
                 int price = gm.Upgrades.NextPrice(t);
@@ -124,6 +130,9 @@ namespace RollingKitchen
         // Bingkai panel dari prefab; baris upgrade di dalam "Daftar" tetap dibuat dari kode karena isinya berubah.
 
         public const string PrefabName = "ToolShop";
+        /// <summary>Nama pembicara untuk potret pemilik toko (kolom Potret di GameArt).</summary>
+        public const string OwnerName = "Pemilik Toko Alat";
+        private const float HeadingHeight = 56f; // ikon 28 px x 2, tetap tajam
 
         private void Build()
         {
@@ -133,6 +142,9 @@ namespace RollingKitchen
             noteText = r.Get<TMP_Text>("catatan");
             list = r.Get<Transform>("daftar");
             r.Get<UnityEngine.UI.Button>("tutup").onClick.AddListener(Close);
+            // Potret pemilik toko di sisi kiri panel (panel = induk teks uang).
+            var art = GameArt.Instance;
+            RuntimeUi.SidePortrait(moneyText.transform.parent, art != null ? art.PortraitFor(OwnerName) : null);
             root.SetActive(false);
         }
 

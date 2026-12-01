@@ -85,10 +85,6 @@ namespace RollingKitchen
         [SerializeField] private GameObject summaryPanel;
         [SerializeField] private TMP_Text summaryText;
         [SerializeField] private Button continueButton;
-        [Tooltip("Area ikon skill koki (tombol dibuat dari kode).")]
-        [SerializeField] private RectTransform skillArea;
-        [Tooltip("Tombol skill: [0] Tangan Cepat, [1] Tenang (dibuat builder, bisa diedit di scene).")]
-        [SerializeField] private Button[] skillButtons;
 
         [Header("Data")]
         [Tooltip("Cadangan bila ItemDatabase belum ada. Normalnya menu diambil dari ItemDatabase (semua aset resep), jadi resep baru langsung ikut.")]
@@ -109,22 +105,9 @@ namespace RollingKitchen
         [SerializeField] private float daySeconds = 60f;
         [SerializeField] private float qteWindow = 1.5f;
         [SerializeField] private int maxDishes = 4;
-        [SerializeField] private float skillSeconds = 8f;
         [Tooltip("Tip = harga x (bagian ini x sisa kesabaran + 3% per combo, maks 6) x pengali tipe.")]
         [SerializeField] private float speedTip = 0.15f;
         [SerializeField] private float comboTip = 0.03f;
-
-        // ---- Skill koki: aktif sekali per servis selama skillSeconds ----
-        private class Skill
-        {
-            public string name, desc;
-            public bool unlocked, used;
-            public float timeLeft;
-            public Button button;
-            public TMP_Text label;
-            public bool Active => timeLeft > 0f;
-        }
-        private Skill quickHands, calm;
 
         private static readonly Key[] QteKeys = { Key.Q, Key.W, Key.E, Key.R };
         private static readonly string[] Names = { "Budi", "Sari", "Andi", "Rina", "Dewi", "Joko", "Maya", "Tono" };
@@ -222,10 +205,6 @@ namespace RollingKitchen
             continueButton.onClick.AddListener(Continue);
             summaryPanel.SetActive(false);
 
-            quickHands = new Skill { name = "Tangan Cepat", desc = "masak 2x", unlocked = gm.QuickHandsUnlocked };
-            calm = new Skill { name = "Tenang", desc = "kesabaran berhenti", unlocked = gm.CalmUnlocked };
-            BuildSkills();
-
             gm.Inventory.Changed += OnInventoryChanged;
             RebuildShelf();
             RebuildDishes();
@@ -262,7 +241,6 @@ namespace RollingKitchen
             if (timerText) timerText.text = $"Waktu {Mathf.CeilToInt(Mathf.Max(0, timeLeft))}s";
             if (timeLeft <= 0f) { Finish(); return; }
 
-            UpdateSkills();
             UpdateSpawning();
             UpdateCustomers();
             foreach (var t in tools) UpdateTool(t);
@@ -315,7 +293,7 @@ namespace RollingKitchen
             foreach (var c in customers)
             {
                 if (!c.active) continue;
-                if (!calm.Active) c.patience -= Time.deltaTime; // skill Tenang menghentikan kesabaran
+                c.patience -= Time.deltaTime;
                 c.patienceFill.fillAmount = Mathf.Clamp01(c.patience / c.patienceMax);
                 if (c.patience <= 0f)
                 {
@@ -545,7 +523,7 @@ namespace RollingKitchen
         {
             if (t.state != ToolState.Cooking) return;
 
-            t.time += Time.deltaTime * (quickHands.Active ? 2f : 1f); // skill Tangan Cepat
+            t.time += Time.deltaTime;
             float total = Mathf.Max(0.5f, t.recipe.cookSeconds * gm.Upgrades.CookMultiplier(t.tool));
             if (t.progress) t.progress.fillAmount = Mathf.Clamp01(t.time / total);
 
@@ -731,7 +709,7 @@ namespace RollingKitchen
                 var b = Instantiate(listItemPrefab, dishParent);
                 b.name = dish.recipe.displayName;
                 bool selected = selectedDish == i;
-                ItemTile.Set(b, dish.recipe.icon, (selected ? "> " : "") + dish.recipe.displayName, "");
+                ItemTile.Set(b, dish.recipe.icon, (selected ? "> " : "") + dish.recipe.displayName, "", hoverName: dish.recipe.displayName);
                 if (selected && dish.recipe.icon != null) b.GetComponent<Image>().color = new Color(1f, 0.9f, 0.2f, 0.45f);
                 b.onClick.AddListener(() => { selectedDish = selectedDish == idx ? -1 : idx; RebuildDishes(); });
                 var drag = b.gameObject.AddComponent<DragSource>();
@@ -757,8 +735,6 @@ namespace RollingKitchen
                 gm.Stats.customersLost++;
             }
             foreach (var t in tools) t.qtePrompt.SetActive(false);
-            quickHands.timeLeft = calm.timeLeft = 0f;
-            RefreshSkills();
 
             summaryText.text = $"{(night ? "Servis Malam" : "Servis Siang-Sore")} selesai!\n\n" +
                                $"Disajikan: {served}\nPelanggan pergi: {lost}\nPendapatan: Rp {revenue:N0}\n" +
@@ -815,86 +791,6 @@ namespace RollingKitchen
         {
             int i = s.IndexOf(" <size", System.StringComparison.Ordinal);
             return i < 0 ? s : s.Substring(0, i);
-        }
-
-        // ---------------- Skill koki ----------------
-
-        /// <summary>Isi area skill dengan tombol skill (builder); kode memakai tombol yang sudah ada di scene.</summary>
-        public static Button[] LayoutSkills(RectTransform area)
-        {
-            var h = area.GetComponent<HorizontalLayoutGroup>();
-            if (!h) h = area.gameObject.AddComponent<HorizontalLayoutGroup>();
-            h.spacing = 12f;
-            h.childControlWidth = h.childControlHeight = true;
-            h.childForceExpandWidth = h.childForceExpandHeight = true;
-            return new[]
-            {
-                RuntimeUi.Button(area, "Tangan Cepat", RuntimeUi.Blue, null, 0f, 22f),
-                RuntimeUi.Button(area, "Tenang", RuntimeUi.Blue, null, 0f, 22f),
-            };
-        }
-
-        private void BuildSkills()
-        {
-            if (!skillArea) return;
-            // Scene lama tanpa tombol skill tersimpan: buat dari kode.
-            if (skillButtons == null || skillButtons.Length < 2 || !skillButtons[0] || !skillButtons[1]) skillButtons = LayoutSkills(skillArea);
-            var list = new[] { quickHands, calm };
-            for (int i = 0; i < list.Length; i++)
-            {
-                var skill = list[i];
-                skill.button = skillButtons[i];
-                skill.button.onClick.AddListener(() => Activate(skill));
-                skill.label = RuntimeUi.Label(skill.button);
-            }
-            RefreshSkills();
-        }
-
-        private void UpdateSkills()
-        {
-            // Spasi memakai skill berikutnya yang belum dipakai (Tangan Cepat dulu, lalu Tenang).
-            var kb = Keyboard.current;
-            if (kb != null && kb.spaceKey.wasPressedThisFrame)
-            {
-                var next = new[] { quickHands, calm }.FirstOrDefault(s => s.unlocked && !s.used);
-                if (next != null) Activate(next);
-            }
-
-            bool changed = false;
-            foreach (var s in new[] { quickHands, calm })
-            {
-                if (!s.Active) continue;
-                s.timeLeft -= Time.deltaTime;
-                if (s.timeLeft <= 0f) { s.timeLeft = 0f; Say($"{s.name} selesai."); }
-                changed = true;
-            }
-            if (changed) RefreshSkills();
-        }
-
-        private void Activate(Skill s)
-        {
-            if (finished) return;
-            if (!s.unlocked) { Say($"{s.name} terbuka mulai hari {(s == quickHands ? GameManager.QuickHandsDay : GameManager.CalmDay)}."); return; }
-            if (s.used) { Say($"{s.name} sudah dipakai di servis ini."); return; }
-            s.used = true;
-            AudioManager.Play(Sfx.SkillAktif);
-            s.timeLeft = skillSeconds;
-            Say($"{s.name} aktif: {s.desc} selama {skillSeconds:0} detik!");
-            RefreshSkills();
-        }
-
-        private void RefreshSkills()
-        {
-            foreach (var s in new[] { quickHands, calm })
-            {
-                if (s == null || !s.button) continue;
-                string state = !s.unlocked ? $"terbuka hari {(s == quickHands ? GameManager.QuickHandsDay : GameManager.CalmDay)}"
-                             : s.Active ? $"AKTIF {Mathf.CeilToInt(s.timeLeft)}s"
-                             : s.used ? "sudah dipakai" : $"{s.desc} (Spasi)";
-                s.label.text = $"{s.name}\n<size=75%>{state}</size>";
-                s.button.interactable = s.unlocked && (!s.used || s.Active); // tetap terang selama aktif
-                s.button.GetComponent<Image>().color = s.Active ? new Color(1f, 0.75f, 0.2f) : RuntimeUi.Blue;
-            }
         }
 
         // ---------- Suara ----------

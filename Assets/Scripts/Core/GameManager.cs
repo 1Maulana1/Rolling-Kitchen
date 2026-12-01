@@ -62,10 +62,6 @@ namespace RollingKitchen
         /// <summary>Bahan yang basi dan dibuang pagi ini (ditampilkan di Rumah).</summary>
         public List<KeyValuePair<IngredientData, int>> SpoiledToday { get; private set; } = new List<KeyValuePair<IngredientData, int>>();
 
-        /// <summary>Skill koki terbuka mulai hari tertentu.</summary>
-        public const int QuickHandsDay = 4, CalmDay = 6;
-        public bool QuickHandsUnlocked => day >= QuickHandsDay;
-        public bool CalmUnlocked => day >= CalmDay;
         [Header("Level")]
         [SerializeField] private LevelSet levels;
 

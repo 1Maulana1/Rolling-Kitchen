@@ -32,6 +32,11 @@ namespace RollingKitchen
             { "Telur",  "yang bulat dari kandang" },
             { "Bumbu",  "racikan harum dari ulekan" },
             { "Minyak", "cairan keemasan yang licin" },
+            { "Tempe",  "lempengan kedelai berselimut putih" },
+            { "Tahu",   "kotak putih lembut dari kedelai" },
+            { "Cabai",  "si merah kecil yang bikin kepedasan" },
+            { "Santan", "perasan putih dari buah kelapa" },
+            { "Kecap Manis", "cairan hitam yang legit" },
         };
 
         private static readonly string[] CustomerLines =

@@ -12,7 +12,7 @@ namespace RollingKitchen
     {
         public string speaker;
         public string text;
-        public Color color; // warna potret (placeholder sampai ada gambar potret)
+        public Color color; // warna potret cadangan bila GameArt belum punya potret untuk nama ini
 
         public DialogueLine(string speaker, string text, Color color)
         {
@@ -63,12 +63,27 @@ namespace RollingKitchen
         {
             if (lines.Count == 0) { Finish(); return; }
             var l = lines.Dequeue();
-            portrait.color = l.color;
-            initial.text = string.IsNullOrEmpty(l.speaker) ? "" : l.speaker.Substring(0, 1);
+            ShowPortrait(l);
             nameText.text = l.speaker;
             bodyText.text = l.text;
             hintText.text = lines.Count > 0 ? "Klik / E / Spasi: lanjut     Esc: lewati" : "Klik / E / Spasi: selesai";
         }
+
+        // Gambar potret dari GameArt bila ada; bila tidak, kotak warna dengan huruf awal nama.
+        private void ShowPortrait(DialogueLine l)
+        {
+            var art = GameArt.Instance;
+            var face = art != null ? art.PortraitFor(l.speaker) : null;
+            if (defaultPortraitSize == Vector2.zero) defaultPortraitSize = portrait.rectTransform.sizeDelta;
+            portrait.sprite = face;
+            portrait.preserveAspect = face != null;
+            portrait.color = face != null ? Color.white : l.color;
+            // Ukuran piksel sama dengan latar (48 px x 4 = 192), tidak melar; tanpa gambar kembali ke ukuran prefab.
+            portrait.rectTransform.sizeDelta = face != null ? face.rect.size * art.uiPixelScale : defaultPortraitSize;
+            initial.text = face != null || string.IsNullOrEmpty(l.speaker) ? "" : l.speaker.Substring(0, 1);
+        }
+
+        private Vector2 defaultPortraitSize;
 
         private void Finish()
         {

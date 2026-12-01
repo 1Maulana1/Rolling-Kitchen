@@ -57,7 +57,7 @@ namespace RollingKitchen
         }
 
         // Jumlah jenis bahan yang dijual satu pedagang per hari.
-        public const int StockPerVendor = 4;
+        public const int StockPerVendor = 5;
 
         // Diskon langganan: tiap pedagang (kategori) punya peluang ini per hari untuk memotong harga.
         public const float DiscountChance = 0.2f;

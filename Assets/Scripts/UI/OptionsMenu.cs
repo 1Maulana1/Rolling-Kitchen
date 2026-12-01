@@ -155,7 +155,7 @@ namespace RollingKitchen
             var controls = RuntimeUi.Text(panel,
                 "WASD / Panah: jalan    E: bicara / pakai    Esc: tutup / jeda\n" +
                 "Food Truck: seret atau klik bahan, alat, hidangan, pelanggan.\n" +
-                "Q W E R: QTE    Spasi: skill koki",
+                "Q W E R: QTE",
                 22, TextAlignmentOptions.Left, 110f);
             controls.color = new Color(1f, 1f, 1f, 0.8f);
             controls.lineSpacing = 30f; // font piksel rapat: beri jarak antarbaris

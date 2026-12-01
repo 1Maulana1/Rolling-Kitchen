@@ -20,9 +20,13 @@ namespace RollingKitchen
         /// <param name="count">Teks jumlah, mis. "x3" (boleh kosong).</param>
         /// <param name="dim">Redupkan dan nonaktifkan (stok habis).</param>
         /// <param name="warn">Tandai oranye (mis. bahan basi besok).</param>
-        public static void Set(Button tile, Sprite icon, string title, string count, bool dim = false, bool warn = false)
+        /// <param name="hoverName">Nama di sebelah kursor saat ikon disorot (null = pakai title). Hanya bila ada ikon.</param>
+        public static void Set(Button tile, Sprite icon, string title, string count, bool dim = false, bool warn = false,
+            string hoverName = null)
         {
             if (tile == null) return;
+            // Ikon menyembunyikan nama, jadi nama muncul kecil di sebelah kursor. Tanpa ikon, nama sudah tertulis di kotak.
+            HoverName.Set(tile.gameObject, icon != null ? hoverName ?? title : null);
             var bg = tile.GetComponent<Image>();
             // Ingat warna kotak semula agar bisa dikembalikan bila kotak yang sama dipakai ulang tanpa ikon.
             var memo = tile.GetComponent<TileMemo>();

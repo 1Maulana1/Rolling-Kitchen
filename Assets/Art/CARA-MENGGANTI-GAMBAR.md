@@ -13,7 +13,7 @@ Skala: 1 piksel gambar = 4 piksel layar (sama dengan latar 480 x 270).
 
 ## 2. Ikon bahan dan masakan
 
-Buka aset di `Assets/Data/Ingredients` (14 bahan) dan `Assets/Data/Recipes` (8 resep),
+Buka aset di `Assets/Data/Ingredients` (19 bahan) dan `Assets/Data/Recipes` (15 resep),
 lalu isi kolom **Icon**. Ukuran yang pas: 24 x 24 piksel (kanvas 28 x 28 boleh, untuk garis tepi).
 
 Ikon langsung dipakai di:
@@ -36,6 +36,8 @@ Menu **Rolling Kitchen > Gambar UI (Game Art)** membuka aset `Assets/Resources/G
 | Slot | Kotak item: rak, wadah, slot simpan, baris pedagang, slot wajan | mis. 24 x 24, atur Border |
 | Customer Sabar / Terburu Buru / Royal / Pemilih | Pelanggan Food Truck per tipe (boleh beberapa gambar per tipe, dipilih acak). Sudah terisi contoh di `Assets/Art/Customers` | sekitar 48 x 96, kaki di bawah |
 | Customers | Cadangan untuk tipe yang daftarnya kosong | sama |
+| Portraits | Potret per pembicara: isi **Speaker** persis `Kamu`, `Ibu`, `Pedagang Sayur`, `Pedagang Daging`, `Pedagang Ikan`, `Pedagang Bumbu`, `Pemilik Toko Alat`. Dipakai di dialog cerita, di samping panel pedagang, dan di samping Toko Alat. Contoh di `Assets/Art/Characters/Potret` | 48 x 48 |
+| Tool Icons / Truck Icon | Ikon di baris Toko Alat (urutan Penggorengan, Panci, Talenan) dan ikon Food Truck. Contoh `Assets/Art/Icons/alat-*.png` | 28 x 28 |
 | Rekap Background | Latar layar Rekap | 480 x 270 |
 | Star Full / Star Empty | 3 bintang di Rekap | mis. 24 x 24 |
 | Experiment Background | Latar layar Eksperimen Dapur | 480 x 270 |
@@ -47,6 +49,9 @@ lalu Apply. Dengan Border, tombol dan panel bisa melebar tanpa tepinya ikut mela
 ## Mengganti gambar yang sudah dipasang
 
 Timpa file PNG dengan nama yang sama. Semua yang memakainya ikut berganti.
+
+Papan di dunia juga begitu: `Assets/Art/Props/papan-toko-alat.png` (Pasar, 76 x 14) dan
+`Assets/Art/Props/papan-target.png` (Rumah, 40 x 14). Bila file-nya dihapus, builder scene kembali memakai kotak cokelat bertulisan.
 
 ## Mengatur tata letak UI di Editor
 

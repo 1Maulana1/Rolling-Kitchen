@@ -24,11 +24,6 @@ namespace RollingKitchen
             sb.AppendLine();
             sb.AppendLine($"Target akhir (hari {gm.TotalDays}): <b>Rp {gm.FinalTarget:N0}</b>   Uangmu: Rp {gm.Money:N0}");
             sb.AppendLine($"Hari gagal (0 bintang): {gm.FailedDays} / maks {gm.MaxFailedDays}");
-            sb.AppendLine();
-            sb.Append("Skill koki: Tangan Cepat ");
-            sb.Append(gm.QuickHandsUnlocked ? "(terbuka)" : $"(hari {GameManager.QuickHandsDay})");
-            sb.Append(", Tenang ");
-            sb.AppendLine(gm.CalmUnlocked ? "(terbuka)" : $"(hari {GameManager.CalmDay})");
             InfoPanel.Show("Papan Target", sb.ToString());
         }
     }

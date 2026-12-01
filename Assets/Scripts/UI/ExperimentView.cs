@@ -261,7 +261,7 @@ namespace RollingKitchen
                 bool picked = selected.Contains(item);
                 var btn = Instantiate(itemButtonPrefab, itemParent);
                 btn.name = item.displayName;
-                ItemTile.Set(btn, item.icon, (picked ? "[x] " : "") + item.displayName, $"x{kv.Value}", cooked);
+                ItemTile.Set(btn, item.icon, (picked ? "[x] " : "") + item.displayName, $"x{kv.Value}", cooked, hoverName: item.displayName);
                 if (picked) btn.GetComponent<Image>().color = new Color(1f, 0.9f, 0.2f, 0.45f);
                 btn.onClick.AddListener(() => Toggle(item));
                 var drag = btn.gameObject.AddComponent<DragSource>();

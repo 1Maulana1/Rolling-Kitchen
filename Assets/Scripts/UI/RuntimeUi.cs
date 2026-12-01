@@ -112,6 +112,64 @@ namespace RollingKitchen
 
         public static TMP_Text Label(Button b) => b.GetComponentInChildren<TMP_Text>();
 
+        /// <summary>
+        /// Potret yang menempel di sisi kiri luar panel, sejajar tepi atasnya (di luar layout, jadi isi panel tidak bergeser).
+        /// Dibuat sekali lalu dipakai ulang; gambar null = disembunyikan.
+        /// Ukuran = piksel gambar x GameArt.uiPixelScale, sama seperti latar, jadi pikselnya tidak melar.
+        /// </summary>
+        public static Image SidePortrait(Transform panel, Sprite sprite, float gap = 12f)
+        {
+            const string Name = "Potret";
+            var t = panel.Find(Name);
+            Image img;
+            if (t == null)
+            {
+                var go = new GameObject(Name, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                go.transform.SetParent(panel, false);
+                go.GetComponent<LayoutElement>().ignoreLayout = true;
+                img = go.GetComponent<Image>();
+                img.raycastTarget = false;
+                img.preserveAspect = true;
+                var rt = (RectTransform)go.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+                rt.pivot = new Vector2(1f, 1f);
+                rt.anchoredPosition = new Vector2(-gap, 0f);
+            }
+            else img = t.GetComponent<Image>();
+
+            img.sprite = sprite;
+            img.gameObject.SetActive(sprite != null);
+            if (sprite != null)
+            {
+                float scale = GameArt.Instance != null ? GameArt.Instance.uiPixelScale : 4f;
+                ((RectTransform)img.transform).sizeDelta = sprite.rect.size * scale;
+            }
+            return img;
+        }
+
+        /// <summary>
+        /// Baris judul: ikon kecil (boleh null) lalu teks rata kiri yang mengisi sisa lebar.
+        /// Mis. "Penggorengan Lv 1/2" di Toko Alat dengan gambar wajannya.
+        /// </summary>
+        public static TextMeshProUGUI IconHeading(Transform parent, Sprite icon, string text, float fontSize, float height)
+        {
+            var row = Row(parent, height, 10f);
+            row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            if (icon != null)
+            {
+                var go = new GameObject("Ikon", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                go.transform.SetParent(row, false);
+                go.GetComponent<LayoutElement>().preferredWidth = height;
+                var img = go.GetComponent<Image>();
+                img.sprite = icon;
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+            }
+            var t = Text(row, text, fontSize, TextAlignmentOptions.Left);
+            t.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            return t;
+        }
+
         public static void Stretch(RectTransform rt)
         {
             rt.anchorMin = Vector2.zero;

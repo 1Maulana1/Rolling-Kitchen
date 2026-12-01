@@ -59,6 +59,9 @@ namespace RollingKitchen
                 if (disc > 0f) title += $"\n<size=70%><color=#FFD24D>Diskon langganan {disc * 100f:0}% hari ini!</color></size>";
                 titleText.text = title;
             }
+            // Wajah pedagang di sisi kiri panel (kolom Potret di GameArt, nama = judul lapak, mis. "Pedagang Sayur").
+            var art = GameArt.Instance;
+            if (panelRoot) RuntimeUi.SidePortrait(panelRoot.transform, art != null ? art.PortraitFor(zone.Title) : null);
             foreach (var item in Market.StockFor(zone.Category, catalog, gm.Day))
             {
                 var row = Instantiate(rowPrefab, rowParent);

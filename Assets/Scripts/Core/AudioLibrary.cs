@@ -8,7 +8,7 @@ namespace RollingKitchen
         Klik, Hover, Angkat, BukaTutupMenu, Notifikasi, StokHabis,
         UangMasuk, UangKeluar, HasilPesanan,
         PelangganSenang, PelangganMarah, HidanganJadi,
-        TombolBenar, TombolSalah, ComboNaik, ComboPutus, SkillAktif,
+        TombolBenar, TombolSalah, ComboNaik, ComboPutus,
         Tuang, PanciBerdenting, Aduk,
         EksperimenMenunggu, EksperimenBerhasil, EksperimenGagal,
     }
@@ -63,7 +63,6 @@ namespace RollingKitchen
         public AudioClip[] tombolSalah;
         public AudioClip[] comboNaik;
         public AudioClip[] comboPutus;
-        public AudioClip[] skillAktif;
         public AudioClip[] tuang;
         public AudioClip[] panciBerdenting;
         public AudioClip[] aduk;
@@ -104,7 +103,6 @@ namespace RollingKitchen
                 case Sfx.TombolSalah: return tombolSalah;
                 case Sfx.ComboNaik: return comboNaik;
                 case Sfx.ComboPutus: return comboPutus;
-                case Sfx.SkillAktif: return skillAktif;
                 case Sfx.Tuang: return tuang;
                 case Sfx.PanciBerdenting: return panciBerdenting;
                 case Sfx.Aduk: return aduk;
