@@ -228,6 +228,7 @@ namespace RollingKitchen
         private bool night;
         private int maxCustomers, qteCount;
         private float timeLeft, spawnTimer, spawnInterval, patienceBase, messageTimer;
+        private GameObject messageBg;
         private int combo, served, lost, revenue;
         private bool finished;
 
@@ -519,6 +520,13 @@ namespace RollingKitchen
             {
                 messageTimer -= Time.deltaTime;
                 if (messageTimer <= 0f) messageText.text = "";
+            }
+            // Pita pesan hanya tampil saat ada pesan.
+            if (messageText)
+            {
+                if (messageBg == null) messageBg = messageText.transform.parent.Find("Pesan BG")?.gameObject;
+                bool show = !string.IsNullOrEmpty(messageText.text);
+                if (messageBg && messageBg.activeSelf != show) messageBg.SetActive(show);
             }
             if (queuedMessage != null && (queuedDelay -= Time.deltaTime) <= 0f)
             {

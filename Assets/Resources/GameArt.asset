@@ -51,6 +51,21 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 8ca88a95d3456724b8538bcc2be77f68, type: 3}
   - {fileID: 21300000, guid: d3654f59a5ac3774fb3c175bde8296fa, type: 3}
   truckIcon: {fileID: 21300000, guid: efa515fb78bcc3a419123ce2cd36c052, type: 3}
+  qteKey: {fileID: 21300000, guid: 72a0ab90e2c44d50a62e7a1060a2181f, type: 3}
+  qteTrack: {fileID: 21300000, guid: f9e91ed469bf4ef793b239e45ac4ab0f, type: 3}
+  qteZone: {fileID: 21300000, guid: 4fcb4e54c86849378fb108a743f1a341, type: 3}
+  qteMarker: {fileID: 21300000, guid: f76701d9f0f64d3c88b9a0c0002ffc3b, type: 3}
+  barFrame: {fileID: 21300000, guid: 14b8178217104471883d218dc1be5be4, type: 3}
+  barFill: {fileID: 21300000, guid: e2095237c9824b5793154d16cfb0ae3d, type: 3}
+  toolHighlight: {fileID: 21300000, guid: 2549a08c37a94c8283173bef76326733, type: 3}
+  ticket: {fileID: 21300000, guid: febca03dea2340bebd2050c15d667e4f, type: 3}
+  nameplate: {fileID: 21300000, guid: 5f7fd844b59b4bb7b5366ad319630364, type: 3}
+  labelStrip: {fileID: 21300000, guid: b3ed567387d345ea88bf6c31f4e518a0, type: 3}
+  tooltip: {fileID: 21300000, guid: 560d2ba66d9b4a00bf0d763532811063, type: 3}
+  hudPlate: {fileID: 21300000, guid: a94caa34435344f4ba60602b7a0223f7, type: 3}
+  stockChip: {fileID: 21300000, guid: 0b175146ea0b42d5a9c1c423b3fd3faa, type: 3}
+  hudStarOn: {fileID: 21300000, guid: 40f08993afb3463aa3e0319e489b4dad, type: 3}
+  hudStarOff: {fileID: 21300000, guid: 227a30ba4d454e19a3fed61c8874fb18, type: 3}
   rekapBackground: {fileID: 21300000, guid: cf14c9eff17cd8f46aafdd0cc5fb905a, type: 3}
   starFull: {fileID: 21300000, guid: 43efe28d8ac03de4bad20fb85433ce6b, type: 3}
   starEmpty: {fileID: 21300000, guid: a0eadfbe671608b4caa4e533eaf45ac7, type: 3}

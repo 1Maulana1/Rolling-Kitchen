@@ -337,9 +337,11 @@ namespace RollingKitchen.EditorTools
             var combo = BuildPasarScene.MakeText(root, "Combo", 30, TextAlignmentOptions.Center, 0f);
             combo.color = new Color(1f, 0.9f, 0.3f);
             Place(combo.rectTransform, 172, 170, 402, 180);
+            // Pita pesan di pita bawah (di bawah alat masak, kanan petunjuk kontrol): tidak menimpa slider QTE.
             var message = BuildPasarScene.MakeText(root, "Pesan", 26, TextAlignmentOptions.Center, 0f);
-            Place(message.rectTransform, 140, 186, 440, 197);
-            var mbg = Panel(root, square, "Pesan BG", 140, 186, 440, 197, new Color(0f, 0f, 0f, 0.45f), false);
+            Place(message.rectTransform, MessageRect.x, MessageRect.y, MessageRect.xMax, MessageRect.yMax);
+            var mbg = Panel(root, square, "Pesan BG", MessageRect.x, MessageRect.y, MessageRect.xMax, MessageRect.yMax,
+                            new Color(0f, 0f, 0f, 0.45f), false);
             mbg.transform.SetSiblingIndex(message.transform.GetSiblingIndex());
 
             // Ringkasan akhir servis.
@@ -569,6 +571,16 @@ namespace RollingKitchen.EditorTools
             if (button) go.AddComponent<Button>();
             Place((RectTransform)go.transform, x1, y1, x2, y2);
             return go;
+        }
+
+        // Pita pesan (piksel latar 480 x 270): x 140-440, y 258-269.
+        internal static readonly Rect MessageRect = Rect.MinMaxRect(140, 258, 440, 269);
+
+        /// <summary>Pindahkan pita pesan di scene FoodTruck yang sudah ada ke posisi MessageRect.</summary>
+        internal static void PlaceMessage(RectTransform message, RectTransform background)
+        {
+            if (message) Place(message, MessageRect.x, MessageRect.y, MessageRect.xMax, MessageRect.yMax);
+            if (background) Place(background, MessageRect.x, MessageRect.y, MessageRect.xMax, MessageRect.yMax);
         }
 
         private static void Place(RectTransform rt, float x1, float y1, float x2, float y2)

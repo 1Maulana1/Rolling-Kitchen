@@ -43,6 +43,29 @@ Menu **Rolling Kitchen > Gambar UI (Game Art)** membuka aset `Assets/Resources/G
 | Experiment Background | Latar layar Eksperimen Dapur | 480 x 270 |
 | Experiment Pot | Wajan di tengah layar Eksperimen | mis. 130 x 75 |
 
+Kolom di bawah ini sudah terisi gambar contoh di `Assets/Art/UI` (nama file di kolom kedua).
+Kolom yang dikosongkan kembali memakai kotak warna polos.
+
+| Kolom | File contoh: dipakai untuk | Ukuran / Border |
+|---|---|---|
+| Qte Key | `qte-tombol.png`: tombol keyboard QTE, hurufnya (Q/W/E/R) ditulis di atasnya | 16 x 16, tanpa border |
+| Qte Track | `qte-slider.png`: lintasan slider QTE | 12 x 8, border 2 |
+| Qte Zone | `qte-zona.png`: zona "pas" di slider | 6 x 6, border 1 |
+| Qte Marker | `qte-penanda.png`: penanda yang bergerak di slider | 5 x 12, tanpa border |
+| Bar Frame | `bar-bingkai.png`: bingkai bar kesabaran, progres masak, bar poin HUD | 4 x 4, border 1 |
+| Bar Fill | `bar-isi.png`: isi bar. Buat putih/abu, warnanya (hijau, kuning, merah) diatur kode | 4 x 4, tanpa border |
+| Tool Highlight | `sorotan-alat.png`: bingkai alat yang dipilih, tengahnya transparan | 12 x 12, border 4 |
+| Ticket | `tiket.png`: kertas tiket pesanan kanan atas | 16 x 16, border 4 |
+| Nameplate | `papan-nama.png`: papan nama + pesanan di atas pelanggan | 12 x 12, border 3 |
+| Label Strip | `pita-label.png`: pita gelap status alat, keterangan, pesan, angka jumlah di kotak bahan | 8 x 8, border 3 |
+| Tooltip | `tooltip.png`: kotak nama saat ikon disorot / diseret | 10 x 10, border 3 |
+| Hud Plate | `hud-papan.png`: papan hari/fase (kiri atas) dan uang (kanan atas) | 16 x 16, border 4 |
+| Stock Chip | `stok-kotak.png`: kotak bahan di bar stok. Buat agak terang, kode mewarnainya oranye bila bahan basi besok | 10 x 10, border 3 |
+| Hud Star On / Off | `hud-bintang-nyala.png`, `hud-bintang-padam.png`: bintang di bar poin (tercapai / belum) | 8 x 8, tanpa border |
+
+Gambar UI diperbesar 4x di layar (Ui Pixel Scale), jadi 1 piksel PNG = 4 piksel layar.
+Tepi bingkai cukup 1 sampai 4 piksel.
+
 **Border (9-slice):** pilih PNG-nya, klik **Sprite Editor**, tarik garis hijau ke tepi bingkai,
 lalu Apply. Dengan Border, tombol dan panel bisa melebar tanpa tepinya ikut melar.
 
