@@ -279,14 +279,25 @@ namespace RollingKitchen
             // Kiri bawah, di atas baris petunjuk kontrol (atas tengah dipakai bar poin dan panduan).
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 0);
             rt.anchoredPosition = new Vector2(24, 66);
-            rt.sizeDelta = new Vector2(7 * 78, 2 * 54);
-            var grid = go.GetComponent<GridLayoutGroup>();
+            stockBar = rt;
+            ApplyStockGrid(rt);
+        }
+
+        /// <summary>
+        /// 10 kolom x 2 baris (19 bahan muat tanpa menimpa petunjuk kontrol); kotak cukup lebar untuk "x15".
+        /// Dipakai juga oleh Editor untuk memperbarui bar stok yang sudah tersimpan di scene.
+        /// </summary>
+        public static void ApplyStockGrid(RectTransform rt)
+        {
+            var grid = rt.GetComponent<GridLayoutGroup>();
+            if (grid == null) return;
+            const int columns = 10;
             grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
-            grid.cellSize = new Vector2(74, 50);
+            grid.cellSize = new Vector2(90, 50);
             grid.spacing = new Vector2(4, 4);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = 7;
-            stockBar = rt;
+            grid.constraintCount = columns;
+            rt.sizeDelta = new Vector2(columns * 94, 2 * 54);
         }
 
         // Satu kotak per bahan di wadah bar stok (saat main; jumlah bahan bisa bertambah).
@@ -309,7 +320,7 @@ namespace RollingKitchen
                     icon.preserveAspect = true;
                     var irt = icon.rectTransform;
                     irt.anchorMin = new Vector2(0f, 0f);
-                    irt.anchorMax = new Vector2(0.6f, 1f);
+                    irt.anchorMax = new Vector2(0.45f, 1f);
                     irt.offsetMin = new Vector2(3, 3);
                     irt.offsetMax = new Vector2(0, -3);
                     // Nama bahan muncul di sebelah kursor saat ikonnya disorot.

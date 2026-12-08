@@ -47,7 +47,7 @@ namespace RollingKitchen
                 iconImg.preserveAspect = true;
                 iconImg.color = Color.white;
                 var irt = iconImg.rectTransform;
-                irt.anchorMin = new Vector2(0f, 0.18f);
+                irt.anchorMin = new Vector2(0f, 0.24f);
                 irt.anchorMax = Vector2.one;
                 irt.offsetMin = new Vector2(4, 0);
                 irt.offsetMax = new Vector2(-4, -4);
@@ -63,11 +63,12 @@ namespace RollingKitchen
                     if (strip == null) strip = NewImage(tile.transform, StripName, label.transform.GetSiblingIndex());
                     if (strip.sprite == null && !UiSkin.Apply(strip, UiRole.LabelStrip)) strip.color = StripColor;
                     var srt = strip.rectTransform;
-                    srt.anchorMin = new Vector2(0.2f, 0f);
-                    srt.anchorMax = new Vector2(0.8f, 0f);
+                    // Pita jumlah cukup lebar dan tinggi agar angka tidak dipaksa mengecil (mudah dibaca).
+                    srt.anchorMin = new Vector2(0.06f, 0f);
+                    srt.anchorMax = new Vector2(0.94f, 0f);
                     srt.pivot = new Vector2(0.5f, 0f);
                     srt.anchoredPosition = new Vector2(0, 2);
-                    srt.sizeDelta = new Vector2(0, 26);
+                    srt.sizeDelta = new Vector2(0, 32);
                     strip.gameObject.SetActive(hasCount);
 
                     label.text = count;

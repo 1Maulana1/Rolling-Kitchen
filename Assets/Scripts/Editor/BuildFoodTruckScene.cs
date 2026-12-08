@@ -331,7 +331,9 @@ namespace RollingKitchen.EditorTools
 
             // Teks status.
             var timer = BuildPasarScene.MakeText(root, "Waktu", 30, TextAlignmentOptions.Center, 0f);
-            Place(timer.rectTransform, 230, 36, 346, 46);
+            // Di pita gelap atas, sebelah papan hari: tidak tertutup kotak petunjuk tutorial.
+            Place(timer.rectTransform, 82, 3, 165, 15);
+            timer.alignment = TextAlignmentOptions.Left;
             var combo = BuildPasarScene.MakeText(root, "Combo", 30, TextAlignmentOptions.Center, 0f);
             combo.color = new Color(1f, 0.9f, 0.3f);
             Place(combo.rectTransform, 172, 170, 402, 180);

@@ -68,8 +68,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Operasional Food Truck
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -228,8 +228,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Perkiraan
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -490,8 +490,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Pilih Eksperimen
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -628,8 +628,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Buka food truck untuk servis ringan: 60 detik, pelanggan lebih sedikit dan lebih sabar.'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1209,8 +1209,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Perkiraan
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1670,8 +1670,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Eksperimen Dapur
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1988,8 +1988,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Campur 2-3 bahan di dapur untuk membuka Resep Spesial dengan harga jual lebih tinggi. Bahan terpakai apa pun hasilnya.
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2234,8 +2234,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Nanti saja (jalan sendiri)
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2372,8 +2372,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Siang-Sore: mau apa?'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2689,8 +2689,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Pilih Operasional
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2827,8 +2827,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Pilih satu kegiatan. Setelah selesai, hari berlanjut ke Malam.
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
-  m_sharedMaterial: {fileID: -259116777066470235, guid: ea02ff4de10e4254ba446e80cb529bc4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
+  m_sharedMaterial: {fileID: 6999330062101224255, guid: 0ba36b3b8caab954f8623f6f682e314e, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

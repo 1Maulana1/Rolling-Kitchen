@@ -131,7 +131,7 @@ MonoBehaviour:
     m_FamilyName: Press Start 2P
     m_StyleName: Regular
     m_PointSize: 64
-    m_Scale: 0.6
+    m_Scale: 0.9266548
     m_UnitsPerEM: 1000
     m_LineHeight: 64
     m_AscentLine: 64
@@ -749,7 +749,7 @@ MonoBehaviour:
       m_Width: 56
       m_Height: 56
       m_HorizontalBearingX: 0
-      m_HorizontalBearingY: 64
+      m_HorizontalBearingY: 56
       m_HorizontalAdvance: 64
     m_GlyphRect:
       m_X: 840
@@ -764,7 +764,7 @@ MonoBehaviour:
       m_Width: 48
       m_Height: 56
       m_HorizontalBearingX: 8
-      m_HorizontalBearingY: 64
+      m_HorizontalBearingY: 56
       m_HorizontalAdvance: 64
     m_GlyphRect:
       m_X: 742
@@ -794,7 +794,7 @@ MonoBehaviour:
       m_Width: 56
       m_Height: 56
       m_HorizontalBearingX: 0
-      m_HorizontalBearingY: 64
+      m_HorizontalBearingY: 56
       m_HorizontalAdvance: 64
     m_GlyphRect:
       m_X: 909
@@ -824,7 +824,7 @@ MonoBehaviour:
       m_Width: 56
       m_Height: 56
       m_HorizontalBearingX: 0
-      m_HorizontalBearingY: 64
+      m_HorizontalBearingY: 56
       m_HorizontalAdvance: 64
     m_GlyphRect:
       m_X: 596
@@ -899,7 +899,7 @@ MonoBehaviour:
       m_Width: 56
       m_Height: 56
       m_HorizontalBearingX: 0
-      m_HorizontalBearingY: 64
+      m_HorizontalBearingY: 56
       m_HorizontalAdvance: 64
     m_GlyphRect:
       m_X: 665
@@ -914,7 +914,7 @@ MonoBehaviour:
       m_Width: 56
       m_Height: 56
       m_HorizontalBearingX: 0
-      m_HorizontalBearingY: 64
+      m_HorizontalBearingY: 56
       m_HorizontalAdvance: 64
     m_GlyphRect:
       m_X: 734
@@ -929,7 +929,7 @@ MonoBehaviour:
       m_Width: 56
       m_Height: 56
       m_HorizontalBearingX: 0
-      m_HorizontalBearingY: 64
+      m_HorizontalBearingY: 56
       m_HorizontalAdvance: 64
     m_GlyphRect:
       m_X: 872
@@ -944,7 +944,7 @@ MonoBehaviour:
       m_Width: 56
       m_Height: 56
       m_HorizontalBearingX: 0
-      m_HorizontalBearingY: 64
+      m_HorizontalBearingY: 56
       m_HorizontalAdvance: 64
     m_GlyphRect:
       m_X: 803
@@ -1004,7 +1004,7 @@ MonoBehaviour:
       m_Width: 56
       m_Height: 56
       m_HorizontalBearingX: 0
-      m_HorizontalBearingY: 64
+      m_HorizontalBearingY: 56
       m_HorizontalAdvance: 64
     m_GlyphRect:
       m_X: 596
@@ -1154,7 +1154,7 @@ MonoBehaviour:
       m_Width: 56
       m_Height: 56
       m_HorizontalBearingX: 0
-      m_HorizontalBearingY: 64
+      m_HorizontalBearingY: 56
       m_HorizontalAdvance: 64
     m_GlyphRect:
       m_X: 352

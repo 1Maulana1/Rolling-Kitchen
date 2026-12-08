@@ -111,7 +111,12 @@ Semua UI adalah Canvas + TextMeshPro biasa, jadi bisa digeser dan diubah langsun
 - UI di dalam scene (HUD, rak, pelanggan, Rekap, Eksperimen, Title): buka scene-nya, edit di Hierarchy, Save.
 - Panel yang muncul di semua scene ada di `Assets/Resources/UI` (PauseMenu, OptionsMenu, InfoPanel,
   DialogueOverlay, SceneGuide, ToolShop, ActivityChoice). Klik dua kali prefab-nya untuk mengedit.
-- Font: Press Start 2P. Kalau ada teks yang fontnya salah, jalankan **Rolling Kitchen > Terapkan Font Press Start 2P**.
+- Font: **Pixelify Sans** (`Assets/Fonts/PixelifySans`). Angka 0-9 sengaja diambil dari **Press Start 2P**
+  karena angka 5 di Pixelify Sans mirip huruf S (penting untuk harga, stok, waktu).
+  Kalau ada teks yang fontnya salah, jalankan **Rolling Kitchen > Terapkan Font Pixelify Sans**.
+- Besar semua teks diatur sekaligus lewat `FaceScale` di `Assets/Scripts/Editor/ApplyPixelFont.cs`
+  (sekarang 1,3). Ubah angkanya lalu jalankan menu di atas. Jangan buat teks lebih kecil dari ukuran 14
+  (Auto Size > Min): pemain yang lebih tua sulit membacanya.
 
 ### Teks dan kalimat (semua tulisan untuk pemain)
 Semua tulisan yang dilihat pemain bisa diganti dari Inspector, tanpa membuka kode. Cari bagian **Teks** di komponennya.
@@ -158,7 +163,7 @@ Aturan menulis:
 |---|---|
 | Gambar UI (Game Art) | Membuka aset gambar tombol, panel, pelanggan, latar. |
 | Update Item Database | Mendaftarkan semua bahan dan resep di `Assets/Data` ke game. **Jalankan setelah menambah resep/bahan.** |
-| Terapkan Font Press Start 2P | Memasang font pixel ke semua teks. |
+| Terapkan Font Pixelify Sans | Memasang font Pixelify Sans (angka dari Press Start 2P) ke semua teks dan mengatur besarnya. |
 | Buat Prefab UI (yang belum ada) | Membuat prefab panel yang hilang. Prefab yang ada tidak disentuh. |
 | Buat Ulang Prefab UI (timpa editan) | ⚠️ Mengembalikan semua prefab panel ke bawaan. Editan manual **hilang**. |
 | Build Title / Rumah / Pasar UI / Food Truck / Rekap | ⚠️ Membangun ulang satu scene dari kode. Editan manual di scene itu **hilang** (ada konfirmasi dulu). |
