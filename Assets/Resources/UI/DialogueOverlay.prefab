@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3489234252507072111}
   - component: {fileID: 2272072926601707861}
+  - component: {fileID: 7029265558056843735}
   m_Layer: 0
   m_Name: DialogueOverlay
   m_TagString: Untagged
@@ -58,6 +59,46 @@ MonoBehaviour:
     value: {fileID: 282610488199242410}
   - key: petunjuk
     value: {fileID: 7660900930825630116}
+--- !u!114 &7029265558056843735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1975758220763436643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd515d100c3b6f94891559f71f7b2748, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.DialogueTeks
+  petunjukLanjut: 'Klik / E / Spasi: lanjut     Esc: lewati'
+  petunjukSelesai: 'Klik / E / Spasi: selesai'
+  pembuka:
+  - pembicara: Ibu
+    kalimat: Food truck tua di garasi itu akhirnya bisa jalan lagi. Kamu yakin mau meneruskannya?
+  - pembicara: Kamu
+    kalimat: Yakin, Bu! Aku mau jualan tiap hari sampai food truck ini dikenal satu kota.
+  - pembicara: Ibu
+    kalimat: Modal kita cuma Rp {0:N0}. Dalam {1} hari, kumpulkan Rp {2:N0}. Kalau tidak, truknya terpaksa dijual.
+  - pembicara: Kamu
+    kalimat: Pagi belanja di pasar, siang dan malam berjualan. Siap!
+  - pembicara: Ibu
+    kalimat: Lihat papan target di dinding, dan tidurlah di kasur supaya kemajuanmu tersimpan.
+  menang:
+  - pembicara: Ibu
+    kalimat: Rp {0:N0}! Targetnya tercapai. Food truck kita selamat!
+  - pembicara: Kamu
+    kalimat: Pelanggan tetap kita juga makin banyak. Besok kita buka lagi, Bu!
+  bangkrut:
+  - pembicara: Kamu
+    kalimat: Uangnya habis... belanja bahan saja sudah tidak cukup.
+  - pembicara: Ibu
+    kalimat: Tidak apa-apa. Kita kumpulkan modal lagi, lalu coba sekali lagi.
+  kalah:
+  - pembicara: Ibu
+    kalimat: Targetnya belum tercapai. Truknya harus kita lepas dulu.
+  - pembicara: Kamu
+    kalimat: Aku sudah tahu apa yang kurang. Lain kali pasti berhasil.
 --- !u!1 &2244821110638790933
 GameObject:
   m_ObjectHideFlags: 0

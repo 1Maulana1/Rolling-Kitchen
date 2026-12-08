@@ -65,6 +65,7 @@ namespace RollingKitchen
             var go = new GameObject("Kotak", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
             go.transform.SetParent(root, false);
             go.GetComponent<Image>().color = BoxColor;
+            UiSkin.Apply(go.GetComponent<Image>(), UiRole.Tooltip);
             go.GetComponent<Image>().raycastTarget = false;
             var h = go.GetComponent<HorizontalLayoutGroup>();
             h.padding = new RectOffset(12, 12, 10, 8);

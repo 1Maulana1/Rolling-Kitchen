@@ -16,6 +16,7 @@ namespace RollingKitchen
 
         private GameObject box;
         private TMP_Text noticeText, tutorialText;
+        private PanduanTeks texts;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Create()
@@ -61,30 +62,30 @@ namespace RollingKitchen
                 ActivityChoice.ShowIfNeeded(); // Siang-Sore: tawarkan dua kartu (Operasional / Eksperimen)
         }
 
-        private static string SpoilNotice(GameManager gm)
+        private string SpoilNotice(GameManager gm)
         {
             string s = "";
             if (gm.SpoiledToday.Count > 0)
-                s += "Basi dan dibuang pagi ini: " + string.Join(", ", gm.SpoiledToday.Select(kv => $"{kv.Key.displayName} x{kv.Value}")) + ".";
+                s += Teks.F(texts.basiPagiIni,
+                    string.Join(", ", gm.SpoiledToday.Select(kv => Teks.F(texts.bahanDanJumlah, kv.Key.displayName, kv.Value))));
             var soon = gm.Inventory.Items
                 .Select(kv => (item: kv.Key, n: gm.Inventory.CountExpiringAfter(kv.Key, gm.Day)))
                 .Where(x => x.n > 0).ToList();
             if (soon.Count > 0)
-                s += (s.Length > 0 ? "\n" : "") + "Pakai hari ini, besok basi: " + string.Join(", ", soon.Select(x => $"{x.item.displayName} x{x.n}")) + ".";
+                s += (s.Length > 0 ? "\n" : "") + Teks.F(texts.besokBasi,
+                    string.Join(", ", soon.Select(x => Teks.F(texts.bahanDanJumlah, x.item.displayName, x.n))));
             return s;
         }
 
-        private static string Tutorial(string scene, GameManager gm)
+        private string Tutorial(string scene, GameManager gm)
         {
-            if (scene == nameof(GameScene.Pasar))
-                return "Dekati lapak dan tekan E untuk belanja. Toko Alat ada di ruko kanan atas. Klik \"Selesai Belanja\" untuk pulang.";
-            if (scene == nameof(GameScene.FoodTruck))
-                return "Seret bahan ke alat > tekan huruf QTE > seret alat ke wadah > seret hidangan ke pelanggan. Kain ke alat kotor. (Klik juga bisa.)";
+            if (scene == nameof(GameScene.Pasar)) return texts.pasar;
+            if (scene == nameof(GameScene.FoodTruck)) return texts.foodTruck;
             switch (gm.Phase)
             {
-                case GamePhase.Pagi: return "Pagi: belanja bahan di Pasar lewat pintu KIRI. Papan target dan buku resep ada di ruang tamu.";
-                case GamePhase.SiangSore: return "Siang/Sore: servis ringan di Food Truck lewat pintu KANAN. Kompor di dapur untuk eksperimen resep spesial.";
-                default: return "Malam: servis utama di Food Truck (pintu KANAN). Setelahnya hari ditutup dan disimpan.";
+                case GamePhase.Pagi: return texts.rumahPagi;
+                case GamePhase.SiangSore: return texts.rumahSiangSore;
+                default: return texts.rumahMalam;
             }
         }
 
@@ -98,6 +99,7 @@ namespace RollingKitchen
             box = r.Get<GameObject>("kotak");
             noticeText = r.Get<TMP_Text>("peringatan");
             tutorialText = r.Get<TMP_Text>("tutorial");
+            texts = r.Texts<PanduanTeks>();
             if (box && !box.GetComponent<CanvasGroup>()) box.AddComponent<CanvasGroup>().blocksRaycasts = false;
             if (box) box.SetActive(false);
         }
@@ -130,6 +132,7 @@ namespace RollingKitchen
             r.Set("kotak", box);
             r.Set("peringatan", noticeText);
             r.Set("tutorial", tutorialText);
+            r.Texts<PanduanTeks>(); // kolom kalimat petunjuk di objek akar prefab
             box.SetActive(false);
         }
     }

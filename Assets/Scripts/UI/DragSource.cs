@@ -94,6 +94,7 @@ namespace RollingKitchen
             {
                 go = new GameObject("Seret", typeof(RectTransform), typeof(Image));
                 go.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.75f);
+                UiSkin.Apply(go.GetComponent<Image>(), UiRole.Tooltip);
                 ((RectTransform)go.transform).sizeDelta = new Vector2(260, 56);
                 var t = RuntimeUi.Text(go.transform, GhostText, 22);
                 RuntimeUi.Stretch(t.rectTransform);

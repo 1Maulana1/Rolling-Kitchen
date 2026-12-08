@@ -61,7 +61,5 @@ namespace RollingKitchen
             Array.Clear(perks, 0, perks.Length);
             Changed?.Invoke();
         }
-
-        public static string Name(ToolPerk p) => p == ToolPerk.MasakCepat ? "Masak cepat" : p == ToolPerk.QteLonggar ? "QTE longgar" : "-";
     }
 }

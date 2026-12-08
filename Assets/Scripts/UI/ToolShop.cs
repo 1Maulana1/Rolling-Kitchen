@@ -16,7 +16,41 @@ namespace RollingKitchen
         private TMP_Text moneyText, noteText;
         private GameManager gm;
 
-        public override string GetPrompt() => "E: Masuk Toko Alat (upgrade alat masak dan truk)";
+        [Header("Teks (judul, penjelasan, tombol Tutup ada di prefab Resources/UI/ToolShop)")]
+        [SerializeField] private string teksPrompt = "E: Masuk Toko Alat (upgrade alat masak dan truk)";
+        [Tooltip("Nama alat. Urutan: Penggorengan, Panci, Talenan.")]
+        [SerializeField] private string[] namaAlat = { "Penggorengan", "Panci", "Talenan" };
+        [SerializeField] private string namaMasakCepat = "Masak cepat";
+        [SerializeField] private string namaQteLonggar = "QTE longgar";
+        [Tooltip("{0} = uang.")]
+        [SerializeField] private string teksUang = "Uangmu: Rp {0:N0}";
+        [Tooltip("{0} = level truk, {1} = level maksimal, {2} = kapasitas stok.")]
+        [SerializeField, TextArea(1, 3)] private string teksJudulTruk =
+            "<b>Food Truck</b>  Lv {0}/{1}  <color=#BBBBBB>(kapasitas stok {2} bahan)</color>";
+        [Tooltip("Tombol upgrade truk. {0} = kapasitas baru, {1} = harga.")]
+        [SerializeField] private string teksTombolTruk = "Kapasitas jadi {0}  Rp {1}";
+        [Tooltip("{0} = nama alat, {1} = level, {2} = level maksimal, {3} = keunggulan (kolom di bawah).")]
+        [SerializeField, TextArea(1, 3)] private string teksJudulAlat = "<b>{0}</b>  Lv {1}/{2}  <color=#BBBBBB>({3})</color>";
+        [SerializeField] private string teksBelumUpgrade = "belum di-upgrade";
+        [SerializeField] private string teksKeduanya = "masak cepat + QTE longgar";
+        [SerializeField] private string teksLevelMaks = "Level maksimal";
+        [Tooltip("Tombol level 1. {0} = nama keunggulan, {1} = harga.")]
+        [SerializeField] private string teksTombolPerk = "{0}  Rp {1}";
+        [Tooltip("Tombol level 2. {0} = nama keunggulan yang ditambah (huruf kecil), {1} = harga.")]
+        [SerializeField] private string teksTombolTambah = "Tambah {0}  Rp {1}";
+        [Tooltip("{0} = nama alat, {1} = level baru.")]
+        [SerializeField] private string teksAlatNaik = "{0} naik ke level {1}!";
+        [Tooltip("{0} = level truk baru, {1} = kapasitas stok baru.")]
+        [SerializeField, TextArea(1, 3)] private string teksTrukNaik = "Food truck naik ke level {0}! Kapasitas stok jadi {1}.";
+        [SerializeField] private string teksUangKurang = "Uang tidak cukup.";
+        [SerializeField] private string teksTidakBisa = "Tidak bisa dibeli.";
+
+        private string ToolName(ToolType t) =>
+            namaAlat != null && (int)t < namaAlat.Length && !string.IsNullOrEmpty(namaAlat[(int)t]) ? namaAlat[(int)t] : t.ToString();
+
+        private string PerkName(ToolPerk p) => p == ToolPerk.MasakCepat ? namaMasakCepat : p == ToolPerk.QteLonggar ? namaQteLonggar : "-";
+
+        public override string GetPrompt() => teksPrompt;
 
         public override void Interact()
         {
@@ -53,7 +87,7 @@ namespace RollingKitchen
         {
             int price = gm.Upgrades.NextPrice(t);
             if (gm.Upgrades.TryBuy(gm, t, perk))
-                noteText.text = $"{t} naik ke level {gm.Upgrades.Level(t)}!";
+                noteText.text = Teks.F(teksAlatNaik, ToolName(t), gm.Upgrades.Level(t));
             else
                 Fail(price);
             Refresh();
@@ -63,7 +97,7 @@ namespace RollingKitchen
         {
             int price = gm.NextTruckPrice;
             if (gm.TryBuyTruckUpgrade())
-                noteText.text = $"Food truck naik ke level {gm.TruckLevel}! Kapasitas stok jadi {gm.StockCapacity}.";
+                noteText.text = Teks.F(teksTrukNaik, gm.TruckLevel, gm.StockCapacity);
             else
                 Fail(price);
             Refresh();
@@ -72,55 +106,54 @@ namespace RollingKitchen
         // Pembelian gagal: beri tahu alasannya dan bunyikan suara gagal (hanya saat gagal).
         private void Fail(int price)
         {
-            noteText.text = price > gm.Money ? "Uang tidak cukup." : "Tidak bisa dibeli.";
+            noteText.text = price > gm.Money ? teksUangKurang : teksTidakBisa;
             AudioManager.Play(Sfx.StokHabis);
         }
 
         private void Refresh()
         {
             if (gm == null || list == null) return;
-            moneyText.text = $"Uangmu: Rp {gm.Money:N0}";
+            moneyText.text = Teks.F(teksUang, gm.Money);
             RuntimeUi.Clear(list);
 
             // Food truck: kapasitas stok bahan (berapa unit bahan yang bisa dibawa).
             var art = GameArt.Instance;
             int tl = gm.TruckLevel;
             RuntimeUi.IconHeading(list, art != null ? art.truckIcon : null,
-                $"<b>Food Truck</b>  Lv {tl}/{GameManager.TruckMaxLevel}  " +
-                $"<color=#BBBBBB>(kapasitas stok {gm.StockCapacity} bahan)</color>", 26, HeadingHeight);
+                Teks.F(teksJudulTruk, tl, GameManager.TruckMaxLevel, gm.StockCapacity), 26, HeadingHeight);
             var truckRow = RuntimeUi.Row(list, 60f);
             int truckPrice = gm.NextTruckPrice;
-            if (truckPrice < 0) RuntimeUi.Text(truckRow, "Level maksimal", 24);
+            if (truckPrice < 0) RuntimeUi.Text(truckRow, teksLevelMaks, 24);
             else
-                RuntimeUi.Button(truckRow, $"Kapasitas jadi {GameManager.TruckCapacity[tl + 1]}  Rp {truckPrice}", RuntimeUi.Green,
+                RuntimeUi.Button(truckRow, Teks.F(teksTombolTruk, GameManager.TruckCapacity[tl + 1], truckPrice), RuntimeUi.Green,
                     BuyTruck, 60f, 24f).interactable = gm.Money >= truckPrice;
 
             foreach (ToolType t in Enum.GetValues(typeof(ToolType)))
             {
                 var tool = t;
                 int lv = gm.Upgrades.Level(t);
-                string perks = lv == 0 ? "belum di-upgrade" : lv >= ToolUpgrades.MaxLevel ? "masak cepat + QTE longgar"
-                             : ToolUpgrades.Name(gm.Upgrades.Perk(t)).ToLower();
+                string perks = lv == 0 ? teksBelumUpgrade : lv >= ToolUpgrades.MaxLevel ? teksKeduanya
+                             : PerkName(gm.Upgrades.Perk(t)).ToLower();
                 RuntimeUi.IconHeading(list, art != null ? art.ToolIcon(t) : null,
-                    $"<b>{t}</b>  Lv {lv}/{ToolUpgrades.MaxLevel}  <color=#BBBBBB>({perks})</color>", 26, HeadingHeight);
+                    Teks.F(teksJudulAlat, ToolName(t), lv, ToolUpgrades.MaxLevel, perks), 26, HeadingHeight);
 
                 var row = RuntimeUi.Row(list, 60f);
                 int price = gm.Upgrades.NextPrice(t);
                 if (price < 0)
                 {
-                    RuntimeUi.Text(row, "Level maksimal", 24);
+                    RuntimeUi.Text(row, teksLevelMaks, 24);
                     continue;
                 }
                 bool afford = gm.Money >= price;
                 if (lv == 0)
                 {
-                    RuntimeUi.Button(row, $"Masak cepat  Rp {price}", RuntimeUi.Green, () => Buy(tool, ToolPerk.MasakCepat), 60f, 24f).interactable = afford;
-                    RuntimeUi.Button(row, $"QTE longgar  Rp {price}", RuntimeUi.Blue, () => Buy(tool, ToolPerk.QteLonggar), 60f, 24f).interactable = afford;
+                    RuntimeUi.Button(row, Teks.F(teksTombolPerk, namaMasakCepat, price), RuntimeUi.Green, () => Buy(tool, ToolPerk.MasakCepat), 60f, 24f).interactable = afford;
+                    RuntimeUi.Button(row, Teks.F(teksTombolPerk, namaQteLonggar, price), RuntimeUi.Blue, () => Buy(tool, ToolPerk.QteLonggar), 60f, 24f).interactable = afford;
                 }
                 else
                 {
                     var other = gm.Upgrades.Perk(t) == ToolPerk.MasakCepat ? ToolPerk.QteLonggar : ToolPerk.MasakCepat;
-                    RuntimeUi.Button(row, $"Tambah {ToolUpgrades.Name(other).ToLower()}  Rp {price}", RuntimeUi.Green,
+                    RuntimeUi.Button(row, Teks.F(teksTombolTambah, PerkName(other).ToLower(), price), RuntimeUi.Green,
                         () => Buy(tool, ToolPerk.None), 60f, 24f).interactable = afford;
                 }
             }

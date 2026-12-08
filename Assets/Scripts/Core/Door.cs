@@ -11,6 +11,12 @@ namespace RollingKitchen
         [SerializeField] private bool openInSiangSore;
         [SerializeField] private bool openInMalam;
 
+        [Header("Teks")]
+        [Tooltip("{0} = Label di atas.")]
+        [SerializeField] private string teksBuka = "E: {0}";
+        [Tooltip("Saat fase sekarang tidak dicentang. {0} = Label di atas.")]
+        [SerializeField] private string teksTutup = "{0} (belum bisa sekarang)";
+
         private bool IsOpen
         {
             get
@@ -26,7 +32,7 @@ namespace RollingKitchen
             }
         }
 
-        public override string GetPrompt() => IsOpen ? $"E: {label}" : $"{label} (belum bisa sekarang)";
+        public override string GetPrompt() => Teks.F(IsOpen ? teksBuka : teksTutup, label);
 
         public override void Interact()
         {

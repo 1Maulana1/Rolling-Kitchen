@@ -85,6 +85,42 @@ namespace RollingKitchen
             return toolIcons != null && i < toolIcons.Length ? toolIcons[i] : null;
         }
 
+        [Header("Food Truck: QTE (tombol + slider)")]
+        [Tooltip("Tombol keyboard QTE; hurufnya (Q/W/E/R) ditulis di atasnya. Sekitar 16 x 16.")]
+        public Sprite qteKey;
+        [Tooltip("Lintasan slider QTE (9-slice). Sekitar 16 x 8.")]
+        public Sprite qteTrack;
+        [Tooltip("Zona \"pas\" di slider: tekan saat penanda di sini = masak lebih cepat (9-slice).")]
+        public Sprite qteZone;
+        [Tooltip("Penanda yang bergerak di slider. Sekitar 5 x 12.")]
+        public Sprite qteMarker;
+
+        [Header("Food Truck: bar, papan, label")]
+        [Tooltip("Bingkai bar (kesabaran pelanggan, progres masak, bar poin HUD). 9-slice, tepi 1 piksel.")]
+        public Sprite barFrame;
+        [Tooltip("Isi bar. Gambar netral (putih/abu): warnanya diatur kode (hijau, kuning, merah).")]
+        public Sprite barFill;
+        [Tooltip("Sorotan alat yang sedang dipilih (bingkai, tengahnya transparan). 9-slice.")]
+        public Sprite toolHighlight;
+        [Tooltip("Kertas tiket pesanan di kanan atas. 9-slice.")]
+        public Sprite ticket;
+        [Tooltip("Papan nama + pesanan di atas kepala pelanggan. 9-slice.")]
+        public Sprite nameplate;
+        [Tooltip("Pita label gelap: status alat, keterangan Kain, pesan, angka jumlah di kotak bahan. 9-slice.")]
+        public Sprite labelStrip;
+        [Tooltip("Kotak nama saat ikon disorot dan tulisan saat menyeret. 9-slice.")]
+        public Sprite tooltip;
+
+        [Header("HUD")]
+        [Tooltip("Papan di belakang hari/fase (kiri atas) dan uang (kanan atas). 9-slice.")]
+        public Sprite hudPlate;
+        [Tooltip("Kotak stok bahan di bar stok. Gambar agak terang: kode mewarnainya oranye bila bahan basi besok. 9-slice.")]
+        public Sprite stockChip;
+        [Tooltip("Penanda bintang di bar poin: sudah tercapai. Sekitar 8 x 8.")]
+        public Sprite hudStarOn;
+        [Tooltip("Penanda bintang di bar poin: belum tercapai.")]
+        public Sprite hudStarOff;
+
         [Header("Rekap")]
         [Tooltip("Latar layar Rekap harian (480 x 270 piksel, sama dengan latar lain).")]
         public Sprite rekapBackground;

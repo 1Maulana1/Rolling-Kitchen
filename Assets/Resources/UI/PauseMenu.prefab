@@ -984,6 +984,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4862156842366523270}
   - component: {fileID: 2382053739275123268}
+  - component: {fileID: 3698824938390386368}
   m_Layer: 0
   m_Name: PauseMenu
   m_TagString: Untagged
@@ -1032,6 +1033,22 @@ MonoBehaviour:
     value: {fileID: 5210827284236046701}
   - key: catatan
     value: {fileID: 478175413164140108}
+--- !u!114 &3698824938390386368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6488455403622412051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf985145dfe7ea043844d8199883aae4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.JedaTeks
+  simpanDanKeluar: Simpan & Keluar ke Title
+  keluar: Keluar ke Title
+  slot: Slot {0}
+  modeUji: 'Mode uji: progres tidak disimpan.'
 --- !u!1 &7309179044292586915
 GameObject:
   m_ObjectHideFlags: 0

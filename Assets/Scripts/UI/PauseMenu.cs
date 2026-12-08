@@ -82,14 +82,15 @@ namespace RollingKitchen
 
         // Label tombol keluar mengikuti ada/tidaknya slot aktif (diperbarui tiap menu dibuka).
         private TextMeshProUGUI quitLabel, noteLabel;
+        private JedaTeks texts;
 
         private void RefreshLabels()
         {
             bool hasSlot = GameManager.Instance != null && GameManager.Instance.CurrentSlot >= 0;
-            if (quitLabel) quitLabel.text = hasSlot ? "Simpan & Keluar ke Title" : "Keluar ke Title";
+            if (quitLabel) quitLabel.text = hasSlot ? texts.simpanDanKeluar : texts.keluar;
             if (noteLabel) noteLabel.text = hasSlot
-                ? $"Slot {GameManager.Instance.CurrentSlot + 1}"
-                : "Mode uji: progres tidak disimpan.";
+                ? Teks.F(texts.slot, GameManager.Instance.CurrentSlot + 1)
+                : texts.modeUji;
         }
 
         // ---------- UI (prefab Resources/UI/PauseMenu, bisa diedit di Editor) ----------
@@ -105,6 +106,7 @@ namespace RollingKitchen
             r.Get<Button>("keluar").onClick.AddListener(QuitToTitle);
             quitLabel = r.Get<TextMeshProUGUI>("keluarLabel");
             noteLabel = r.Get<TextMeshProUGUI>("catatan");
+            texts = r.Texts<JedaTeks>();
             root.SetActive(false);
         }
 
@@ -127,6 +129,7 @@ namespace RollingKitchen
             r.Set("keluar", keluar);
             r.Set("keluarLabel", RuntimeUi.Label(keluar));
             r.Set("catatan", note);
+            r.Texts<JedaTeks>(); // kolom tulisan yang berubah di objek akar prefab
             root.SetActive(false);
         }
     }

@@ -18,8 +18,10 @@ namespace RollingKitchen
         private TMP_Text title, body, buttonLabel;
         private Action onClose;
         private bool escCloses;
+        private InfoTeks texts;
 
-        public static void Show(string heading, string text, string button = "Tutup (Esc)", Action closed = null, bool escCloses = true)
+        /// <summary>button null = tulisan bawaan (kolom Tombol Tutup di prefab InfoPanel).</summary>
+        public static void Show(string heading, string text, string button = null, Action closed = null, bool escCloses = true)
         {
             if (instance == null)
             {
@@ -30,7 +32,7 @@ namespace RollingKitchen
             }
             instance.title.text = heading;
             instance.body.text = text;
-            instance.buttonLabel.text = button;
+            instance.buttonLabel.text = button ?? instance.texts.tombolTutup;
             instance.onClose = closed;
             instance.escCloses = escCloses;
             instance.root.SetActive(true);
@@ -66,6 +68,7 @@ namespace RollingKitchen
             body = r.Get<TMP_Text>("isi");
             buttonLabel = r.Get<TMP_Text>("tombolLabel");
             r.Get<UnityEngine.UI.Button>("tombol").onClick.AddListener(Close);
+            texts = r.Texts<InfoTeks>();
             root.SetActive(false);
         }
 
@@ -87,6 +90,7 @@ namespace RollingKitchen
             r.Set("isi", body);
             r.Set("tombol", button);
             r.Set("tombolLabel", RuntimeUi.Label(button));
+            r.Texts<InfoTeks>();
             root.SetActive(false);
         }
     }

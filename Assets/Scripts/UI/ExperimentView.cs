@@ -35,6 +35,29 @@ namespace RollingKitchen
         [Tooltip("Lama mengaduk sebelum hasil keluar (detik).")]
         [SerializeField, Min(0f)] private float stirSeconds = 1.2f;
 
+        [Header("Teks")]
+        [Tooltip("{0} = minimal bahan, {1} = maksimal bahan.")]
+        [SerializeField, TextArea(1, 3)] private string teksPetunjuk = "Pilih {0}-{1} bahan: klik, atau seret ke wajan. Lalu tekan Masak.";
+        [SerializeField] private string teksTutup = "Tutup";
+        [SerializeField] private string teksSelesai = "Selesai";
+        [SerializeField] private string teksMengaduk = "Mengaduk...";
+        [Tooltip("{0} = nama resep spesial.")]
+        [SerializeField, TextArea(1, 3)] private string teksBerhasil = "Berhasil! Resep Spesial terbuka: <color=#FFD24D>{0}</color>";
+        [Tooltip("Kombinasi benar tapi gagal karena peluang.")]
+        [SerializeField, TextArea(1, 4)] private string teksHampir =
+            "Hampir! Kombinasinya tepat, tapi kali ini gagal. Bahan terbuang.\nPercobaan berikutnya lebih mungkin berhasil.";
+        [SerializeField, TextArea(1, 3)] private string teksGagal = "Gagal. Bahan terbuang.";
+        [Tooltip("{0} = maksimal bahan.")]
+        [SerializeField] private string teksWajanPenuh = "Wajan penuh: maksimal {0} bahan.";
+        [Tooltip("Slot wajan kosong yang wajib diisi.")]
+        [SerializeField] private string teksSlotWajib = "+";
+        [Tooltip("Slot wajan kosong yang boleh tidak diisi.")]
+        [SerializeField] private string teksSlotOpsional = "(+)";
+        [Tooltip("Tanda di depan bahan yang sudah masuk wajan.")]
+        [SerializeField] private string teksTandaDipilih = "[x] ";
+        [Tooltip("{0} = jumlah bahan.")]
+        [SerializeField] private string teksJumlah = "x{0}";
+
         private readonly List<IngredientData> selected = new List<IngredientData>();
         private readonly List<GameObject> itemButtons = new List<GameObject>();
         private GameManager gm;
@@ -69,11 +92,11 @@ namespace RollingKitchen
             ApplyArt();
             cooked = stirring = false;
             selected.Clear();
-            if (resultText) resultText.text = $"Pilih {minItems}-{maxItems} bahan: klik, atau seret ke wajan. Lalu tekan Masak.";
+            if (resultText) resultText.text = Teks.F(teksPetunjuk, minItems, maxItems);
             if (resultIcon) resultIcon.gameObject.SetActive(false);
             if (potLabel) potLabel.gameObject.SetActive(true);
             if (progressFill) progressFill.fillAmount = 0f;
-            if (closeLabel) closeLabel.text = "Tutup";
+            if (closeLabel) closeLabel.text = teksTutup;
             panelRoot.SetActive(true);
             GameInput.Locked = true;
             AudioManager.Play(Sfx.BukaTutupMenu);
@@ -104,7 +127,7 @@ namespace RollingKitchen
         private IEnumerator Stir()
         {
             stirring = true;
-            if (resultText) resultText.text = "Mengaduk...";
+            if (resultText) resultText.text = teksMengaduk;
             AudioManager.Play(Sfx.Aduk);
             AudioManager.Play(Sfx.EksperimenMenunggu, 0.6f);
             UpdateButtons();
@@ -134,7 +157,7 @@ namespace RollingKitchen
             {
                 gm.Recipes.Unlock(match);
                 AudioManager.Play(Sfx.EksperimenBerhasil);
-                resultText.text = $"Berhasil! Resep Spesial terbuka: <color=#FFD24D>{match.displayName}</color>";
+                resultText.text = Teks.F(teksBerhasil, match.displayName);
                 if (resultIcon && match.icon)
                 {
                     resultIcon.sprite = match.icon;
@@ -146,14 +169,14 @@ namespace RollingKitchen
             else
             {
                 resultText.text = match != null
-                    ? "Hampir! Kombinasinya tepat, tapi kali ini gagal. Bahan terbuang.\nPercobaan berikutnya lebih mungkin berhasil."
-                    : "Gagal. Bahan terbuang.";
+                    ? teksHampir
+                    : teksGagal;
                 AudioManager.Play(Sfx.EksperimenGagal);
             }
 
             cooked = true;
             selected.Clear();
-            if (closeLabel) closeLabel.text = "Selesai";
+            if (closeLabel) closeLabel.text = teksSelesai;
             Refresh();
         }
 
@@ -184,7 +207,7 @@ namespace RollingKitchen
         private void Add(IngredientData item)
         {
             if (cooked || stirring || item == null || selected.Contains(item)) return;
-            if (selected.Count >= maxItems) { if (resultText) resultText.text = $"Wajan penuh: maksimal {maxItems} bahan."; return; }
+            if (selected.Count >= maxItems) { if (resultText) resultText.text = Teks.F(teksWajanPenuh, maxItems); return; }
             if (!gm.Inventory.Has(item)) return;
             selected.Add(item);
         }
@@ -234,7 +257,7 @@ namespace RollingKitchen
             {
                 var item = i < selected.Count ? selected[i] : null;
                 if (item != null) ItemTile.Set(slots[i], item.icon, item.displayName, "");
-                else ItemTile.Set(slots[i], null, i < minItems ? "+" : "(+)", "");
+                else ItemTile.Set(slots[i], null, i < minItems ? teksSlotWajib : teksSlotOpsional, "");
                 slots[i].interactable = true;
             }
             UpdateButtons();
@@ -261,7 +284,7 @@ namespace RollingKitchen
                 bool picked = selected.Contains(item);
                 var btn = Instantiate(itemButtonPrefab, itemParent);
                 btn.name = item.displayName;
-                ItemTile.Set(btn, item.icon, (picked ? "[x] " : "") + item.displayName, $"x{kv.Value}", cooked, hoverName: item.displayName);
+                ItemTile.Set(btn, item.icon, (picked ? teksTandaDipilih : "") + item.displayName, Teks.F(teksJumlah, kv.Value), cooked, hoverName: item.displayName);
                 if (picked) btn.GetComponent<Image>().color = new Color(1f, 0.9f, 0.2f, 0.45f);
                 btn.onClick.AddListener(() => Toggle(item));
                 var drag = btn.gameObject.AddComponent<DragSource>();

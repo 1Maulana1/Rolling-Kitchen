@@ -25,6 +25,18 @@ namespace RollingKitchen
         [SerializeField] private GameObject slotPanel;
         [SerializeField] private SlotRow[] slots = new SlotRow[SaveSystem.SlotCount];
 
+        [Header("Teks (judul dan tombol menu ada langsung di objek teks scene)")]
+        [Tooltip("{0} = nomor slot.")]
+        [SerializeField, TextArea(1, 3)] private string teksSlotKosong = "<b>Slot {0}</b>\nKosong";
+        [Tooltip("{0} = nomor slot, {1} = hari, {2} = fase, {3} = uang, {4} = waktu simpan.")]
+        [SerializeField, TextArea(2, 4)] private string teksSlotIsi =
+            "<b>Slot {0}</b>   Hari {1} - {2}\nRp {3:N0}   <size=80%>disimpan {4}</size>";
+        [Tooltip("Nama fase. Urutan: Pagi, Siang-Sore, Malam.")]
+        [SerializeField] private string[] namaFase = { "Pagi", "Siang-Sore", "Malam" };
+        [SerializeField] private string teksMainBaru = "Main Baru";
+        [Tooltip("Klik pertama pada Main Baru di slot yang sudah berisi.")]
+        [SerializeField] private string teksYakinTimpa = "Yakin timpa?";
+
         private int confirmSlot = -1;
 
         private void Start()
@@ -95,13 +107,17 @@ namespace RollingKitchen
                 if (row == null) continue;
                 var d = SaveSystem.Read(i);
                 row.info.text = d == null
-                    ? $"<b>Slot {i + 1}</b>\nKosong"
-                    : $"<b>Slot {i + 1}</b>   Hari {d.day} - {PhaseName(d.phase)}\nRp {d.money:N0}   <size=80%>disimpan {d.savedAt}</size>";
+                    ? Teks.F(teksSlotKosong, i + 1)
+                    : Teks.F(teksSlotIsi, i + 1, d.day, PhaseName(d.phase), d.money, d.savedAt);
                 row.continueButton.interactable = d != null;
-                row.newLabel.text = confirmSlot == i ? "Yakin timpa?" : "Main Baru";
+                row.newLabel.text = confirmSlot == i ? teksYakinTimpa : teksMainBaru;
             }
         }
 
-        public static string PhaseName(GamePhase p) => p == GamePhase.SiangSore ? "Siang-Sore" : p.ToString();
+        private string PhaseName(GamePhase p)
+        {
+            int i = (int)p;
+            return namaFase != null && i < namaFase.Length && !string.IsNullOrEmpty(namaFase[i]) ? namaFase[i] : p.ToString();
+        }
     }
 }

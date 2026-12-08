@@ -467,6 +467,14 @@ MonoBehaviour:
   priceText: {fileID: 3614762372211052330}
   stockText: {fileID: 7826790198539899607}
   buyButton: {fileID: 9044867212678516567}
+  teksHarga: Rp {0:N0}
+  teksHargaLama: '<size=75%><color=#999999><s>{0:N0}</s></color></size> '
+  teksNaik: " <color=#E64D4D>\u25B2</color>"
+  teksTurun: " <color=#4DCC66>\u25BC</color>"
+  teksPunya: '{0} <size=70%><color=#AAAAAA>punya {1}</color></size>'
+  teksHabis: <color=#E64D4D>Habis</color>
+  teksSisaSedikit: <color=#FFB040>Sisa {0}</color>
+  teksSisa: Sisa {0}
 --- !u!114 &2494924234855832072
 MonoBehaviour:
   m_ObjectHideFlags: 0

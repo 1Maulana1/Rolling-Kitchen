@@ -7,7 +7,8 @@ namespace RollingKitchen
     /// <summary>
     /// Petunjuk samar resep spesial yang belum terbuka, diucapkan pelanggan (Food Truck) dan pedagang (Pasar).
     /// Hanya kalimat: tidak tercatat di buku resep, pemain harus mengingatnya sendiri.
-    /// Nama hidangan disebut, tetapi bahannya diganti julukan samar (lihat Phrases).
+    /// Nama hidangan disebut, tetapi bahannya diganti julukan samar (kolom Hint Phrase di aset bahan).
+    /// Kalimatnya diedit di Inspector: Food Truck Controller (pelanggan) dan Market View (pedagang).
     /// </summary>
     public static class ExperimentHints
     {
@@ -15,44 +16,12 @@ namespace RollingKitchen
         public const float CustomerChance = 0.25f;
         public const float RoyalChance = 0.5f;
 
-        // Julukan samar per bahan (kunci = displayName). Ubah bebas; bahan baru tanpa entri memakai CategoryPhrase.
-        private static readonly Dictionary<string, string> Phrases = new Dictionary<string, string>
-        {
-            { "Sayur",  "daun hijau yang segar" },
-            { "Wortel", "umbi oranye yang renyah" },
-            { "Bayam",  "daun lemas yang kaya zat besi" },
-            { "Tomat",  "bulatan merah yang berair" },
-            { "Ayam",   "yang tiap subuh berkokok" },
-            { "Sapi",   "daging dari hewan yang suka melenguh" },
-            { "Sosis",  "daging yang dibungkus memanjang" },
-            { "Ikan",   "yang pandai berenang di sungai" },
-            { "Udang",  "si bungkuk dari laut" },
-            { "Cumi",   "yang bertinta dan berlengan banyak" },
-            { "Beras",  "butiran putih yang ditanam di sawah" },
-            { "Telur",  "yang bulat dari kandang" },
-            { "Bumbu",  "racikan harum dari ulekan" },
-            { "Minyak", "cairan keemasan yang licin" },
-            { "Tempe",  "lempengan kedelai berselimut putih" },
-            { "Tahu",   "kotak putih lembut dari kedelai" },
-            { "Cabai",  "si merah kecil yang bikin kepedasan" },
-            { "Santan", "perasan putih dari buah kelapa" },
-            { "Kecap Manis", "cairan hitam yang legit" },
-        };
+        /// <summary>Tooltip untuk kolom kalimat petunjuk.</summary>
+        public const string LinesTip = "Satu dipilih acak. {dish} = nama hidangan, {item} = julukan bahan (Hint Phrase di aset bahan).";
 
-        private static readonly string[] CustomerLines =
-        {
-            "Dengar-dengar, {dish} yang istimewa itu pakai {item}...",
-            "Nenekku dulu bikin {dish} dengan {item}. Enak sekali!",
-            "Kalau kamu bikin {dish}, coba tambah {item}.",
-            "Temanku bilang rahasia {dish} ada di {item}.",
-        };
-
-        private static readonly string[] VendorLines =
-        {
-            "Koki-koki sering beli {item} buat {dish} istimewa, lho.",
-            "Ini cocok sekali untuk {dish}. Rahasianya {item}!",
-            "Kemarin ada yang borong {item}, katanya mau bikin {dish}.",
-        };
+        /// <summary>Julukan bila bahan belum punya Hint Phrase. Urutan: Sayur, Daging, Ikan, Lainnya.</summary>
+        public static readonly string[] DefaultCategoryPhrases =
+            { "sesuatu dari kebun", "daging pilihan", "hasil tangkapan nelayan", "sesuatu dari dapur nenek" };
 
         // Hari terakhir tiap pedagang (kategori) memberi petunjuk: sekali per lapak per hari.
         private static readonly Dictionary<IngredientCategory, int> vendorHintDay = new Dictionary<IngredientCategory, int>();
@@ -69,24 +38,25 @@ namespace RollingKitchen
         /// Petunjuk dari pelanggan setelah disajikan benar, atau null bila tidak kali ini.
         /// Royal lebih sering memberi petunjuk.
         /// </summary>
-        public static string TryCustomerHint(GameManager gm, CustomerType type)
+        public static string TryCustomerHint(GameManager gm, CustomerType type, string[] lines)
         {
+            if (lines == null || lines.Length == 0) return null;
             float chance = type == CustomerType.Royal ? RoyalChance : CustomerChance;
             if (Random.value > chance) return null;
 
             var pairs = Candidates(LockedSpecials(gm), null);
             if (pairs.Count == 0) return null;
             var (recipe, item) = pairs[Random.Range(0, pairs.Count)];
-            return Fill(CustomerLines[Random.Range(0, CustomerLines.Length)], recipe, item);
+            return Fill(lines[Random.Range(0, lines.Length)], recipe, item);
         }
 
         /// <summary>
         /// Petunjuk dari pedagang kategori ini setelah pembelian pertamanya hari ini, atau null bila
         /// sudah memberi hari ini / tidak ada resep spesial terkunci yang memakai dagangannya.
         /// </summary>
-        public static string TryVendorHint(GameManager gm, IngredientCategory category)
+        public static string TryVendorHint(GameManager gm, IngredientCategory category, string[] lines)
         {
-            if (gm == null) return null;
+            if (gm == null || lines == null || lines.Length == 0) return null;
             if (vendorHintDay.TryGetValue(category, out int d) && d == gm.Day) return null;
 
             var pairs = Candidates(LockedSpecials(gm), category);
@@ -96,7 +66,7 @@ namespace RollingKitchen
             // Deterministik per hari supaya pedagang tidak "berganti cerita" bila panel dibuka ulang.
             var rng = new System.Random(gm.Day * 7717 + (int)category * 131);
             var (recipe, item) = pairs[rng.Next(pairs.Count)];
-            return Fill(VendorLines[rng.Next(VendorLines.Length)], recipe, item);
+            return Fill(lines[rng.Next(lines.Length)], recipe, item);
         }
 
         /// <summary>Lupakan petunjuk pedagang yang sudah diberikan (permainan baru / muat slot).</summary>
@@ -114,7 +84,7 @@ namespace RollingKitchen
         }
 
         private static string Fill(string template, RecipeData recipe, IngredientData item) =>
-            "“" + template.Replace("{dish}", DishName(recipe)).Replace("{item}", Phrase(item)) + "”";
+            "“" + (template ?? "").Replace("{dish}", DishName(recipe)).Replace("{item}", Phrase(item)) + "”";
 
         // "Nasi Goreng Spesial" -> "nasi goreng": nama hidangan tanpa kata "Spesial".
         private static string DishName(RecipeData r)
@@ -125,14 +95,6 @@ namespace RollingKitchen
         }
 
         private static string Phrase(IngredientData item) =>
-            item.displayName != null && Phrases.TryGetValue(item.displayName, out var p) ? p : CategoryPhrase(item.category);
-
-        private static string CategoryPhrase(IngredientCategory c) => c switch
-        {
-            IngredientCategory.Sayur => "sesuatu dari kebun",
-            IngredientCategory.Daging => "daging pilihan",
-            IngredientCategory.Ikan => "hasil tangkapan nelayan",
-            _ => "sesuatu dari dapur nenek",
-        };
+            !string.IsNullOrEmpty(item.hintPhrase) ? item.hintPhrase : DefaultCategoryPhrases[(int)item.category];
     }
 }

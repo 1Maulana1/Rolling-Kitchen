@@ -407,6 +407,23 @@ namespace RollingKitchen.EditorTools
             rp.arraySize = recipes.Length;
             for (int i = 0; i < recipes.Length; i++) rp.GetArrayElementAtIndex(i).objectReferenceValue = recipes[i];
             so.ApplyModifiedPropertiesWithoutUndo();
+            // Slider QTE, bingkai bar, dan penanda gambar GameArt: dibuat sekarang agar tersimpan dan bisa diedit.
+            ctrlGo.GetComponent<FoodTruckController>().BuildMissingParts();
+            AssignWindowViews(Object.FindAnyObjectByType<LatarWaktu>());
+        }
+
+        /// <summary>Isi gambar pagi/siang/sore/malam jendela dari Assets/Art/Backgrounds/jendela-*.png (yang ada saja).</summary>
+        internal static void AssignWindowViews(LatarWaktu view)
+        {
+            if (view == null || view.daftar == null) return;
+            foreach (var w in view.daftar)
+            {
+                if (w == null || string.IsNullOrEmpty(w.nama)) continue;
+                string path = $"Assets/Art/Backgrounds/jendela-{w.nama.ToLowerInvariant()}.png";
+                if (System.IO.File.Exists(path)) w.gambar = ArtLayout.ImportSprite(path, 25);
+            }
+            EditorUtility.SetDirty(view);
+            view.Terapkan();
         }
 
         private static FoodTruckController.CustomerSlot MakeCustomer(Transform root, Sprite square, float x, float y, string name)

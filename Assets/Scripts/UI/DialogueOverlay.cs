@@ -40,8 +40,12 @@ namespace RollingKitchen
         private readonly Queue<DialogueLine> lines = new Queue<DialogueLine>();
         private Action onDone;
         private int openedFrame;
+        private DialogueTeks texts;
 
-        public static void Play(IEnumerable<DialogueLine> script, Action done = null)
+        /// <summary>Kalimat cerita dan petunjuk (komponen Dialogue Teks di prefab DialogueOverlay).</summary>
+        public static DialogueTeks Texts => Ensure().texts;
+
+        private static DialogueOverlay Ensure()
         {
             if (instance == null)
             {
@@ -50,6 +54,12 @@ namespace RollingKitchen
                 instance = go.AddComponent<DialogueOverlay>();
                 instance.Build();
             }
+            return instance;
+        }
+
+        public static void Play(IEnumerable<DialogueLine> script, Action done = null)
+        {
+            Ensure();
             instance.lines.Clear();
             foreach (var l in script) instance.lines.Enqueue(l);
             instance.onDone = done;
@@ -66,7 +76,7 @@ namespace RollingKitchen
             ShowPortrait(l);
             nameText.text = l.speaker;
             bodyText.text = l.text;
-            hintText.text = lines.Count > 0 ? "Klik / E / Spasi: lanjut     Esc: lewati" : "Klik / E / Spasi: selesai";
+            hintText.text = lines.Count > 0 ? texts.petunjukLanjut : texts.petunjukSelesai;
         }
 
         // Gambar potret dari GameArt bila ada; bila tidak, kotak warna dengan huruf awal nama.
@@ -118,6 +128,7 @@ namespace RollingKitchen
             nameText = r.Get<TMP_Text>("nama");
             bodyText = r.Get<TMP_Text>("isi");
             hintText = r.Get<TMP_Text>("petunjuk");
+            texts = r.Texts<DialogueTeks>();
             root.SetActive(false);
         }
 
@@ -166,6 +177,7 @@ namespace RollingKitchen
             r.Set("nama", nameText);
             r.Set("isi", bodyText);
             r.Set("petunjuk", hintText);
+            r.Texts<DialogueTeks>(); // kolom kalimat cerita di objek akar prefab
             root.SetActive(false);
         }
 

@@ -15,6 +15,9 @@ namespace RollingKitchen
         [Min(0)] public int buyPrice;
         [Tooltip("Berapa hari bahan bisa dipakai, termasuk hari beli (0 = ikut kategori: ikan/daging 3, sayur 4, lainnya 7).")]
         [Min(0)] public int shelfLifeDays;
+        [Tooltip("Julukan samar bahan ini dalam petunjuk resep spesial dari pelanggan/pedagang, " +
+                 "mis. \"yang tiap subuh berkokok\". Kosong = julukan kategori.")]
+        public string hintPhrase;
 
         /// <summary>Umur pakai dalam hari. Dibeli hari d, masih bisa dipakai sampai hari d + umur - 1.</summary>
         public int ShelfLife => shelfLifeDays > 0 ? shelfLifeDays : DefaultShelfLife(category);

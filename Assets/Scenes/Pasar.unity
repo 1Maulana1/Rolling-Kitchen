@@ -411,6 +411,16 @@ MonoBehaviour:
   rowParent: {fileID: 263139614}
   panelRoot: {fileID: 263139608}
   titleText: {fileID: 1999128684}
+  teksDiskon: '
+
+    <size=70%><color=#FFD24D>Diskon langganan {0:0}% hari ini!</color></size>'
+  teksPetunjuk: <color=#CCCCCC>Pedagang:</color> {0}
+  teksTrukPenuh: '<color=#E64D4D>Truk penuh: {0}/{1}</color> <size=80%>(upgrade di Toko Alat)</size>'
+  teksStokTruk: '<color=#BBBBBB>Stok truk: {0}/{1}</color>'
+  kalimatPetunjukPedagang:
+  - Koki-koki sering beli {item} buat {dish} istimewa, lho.
+  - Ini cocok sekali untuk {dish}. Rahasianya {item}!
+  - Kemarin ada yang borong {item}, katanya mau bikin {dish}.
 --- !u!224 &117220809
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1505,6 +1515,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.Vendor
   zone: {fileID: 599583443}
+  teksPrompt: 'E: Beli dari {0}'
 --- !u!114 &599583443
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1525,6 +1536,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 729081f5232565d4cab6d69a5909b37d, type: 3}
   - {fileID: 21300000, guid: ec0b3bc9f2492de42b168b08c8f60ed1, type: 3}
   - {fileID: 21300000, guid: c2c33295ef5595d47ab72147db75fe1f, type: 3}
+  namaKategori:
+  - Sayur
+  - Daging
+  - Ikan
+  - Bumbu
+  teksNamaPedagang: Pedagang {0}
 --- !u!1 &607738164
 GameObject:
   m_ObjectHideFlags: 0
@@ -1789,6 +1806,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64dd7dadb5136704188ae93b654c28f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.ToolShop
+  teksPrompt: 'E: Masuk Toko Alat (upgrade alat masak dan truk)'
+  namaAlat:
+  - Penggorengan
+  - Panci
+  - Talenan
+  namaMasakCepat: Masak cepat
+  namaQteLonggar: QTE longgar
+  teksUang: 'Uangmu: Rp {0:N0}'
+  teksJudulTruk: <b>Food Truck</b>  Lv {0}/{1}  <color=#BBBBBB>(kapasitas stok {2} bahan)</color>
+  teksTombolTruk: Kapasitas jadi {0}  Rp {1}
+  teksJudulAlat: <b>{0}</b>  Lv {1}/{2}  <color=#BBBBBB>({3})</color>
+  teksBelumUpgrade: belum di-upgrade
+  teksKeduanya: masak cepat + QTE longgar
+  teksLevelMaks: Level maksimal
+  teksTombolPerk: '{0}  Rp {1}'
+  teksTombolTambah: Tambah {0}  Rp {1}
+  teksAlatNaik: '{0} naik ke level {1}!'
+  teksTrukNaik: Food truck naik ke level {0}! Kapasitas stok jadi {1}.
+  teksUangKurang: Uang tidak cukup.
+  teksTidakBisa: Tidak bisa dibeli.
 --- !u!1 &701479686
 GameObject:
   m_ObjectHideFlags: 0
@@ -2303,6 +2340,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.Vendor
   zone: {fileID: 897656461}
+  teksPrompt: 'E: Beli dari {0}'
 --- !u!114 &897656461
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2323,6 +2361,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 729081f5232565d4cab6d69a5909b37d, type: 3}
   - {fileID: 21300000, guid: ec0b3bc9f2492de42b168b08c8f60ed1, type: 3}
   - {fileID: 21300000, guid: c2c33295ef5595d47ab72147db75fe1f, type: 3}
+  namaKategori:
+  - Sayur
+  - Daging
+  - Ikan
+  - Bumbu
+  teksNamaPedagang: Pedagang {0}
 --- !u!1 &936629048
 GameObject:
   m_ObjectHideFlags: 0
@@ -3533,6 +3577,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.Vendor
   zone: {fileID: 1413554051}
+  teksPrompt: 'E: Beli dari {0}'
 --- !u!114 &1413554051
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3553,6 +3598,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 729081f5232565d4cab6d69a5909b37d, type: 3}
   - {fileID: 21300000, guid: ec0b3bc9f2492de42b168b08c8f60ed1, type: 3}
   - {fileID: 21300000, guid: c2c33295ef5595d47ab72147db75fe1f, type: 3}
+  namaKategori:
+  - Sayur
+  - Daging
+  - Ikan
+  - Bumbu
+  teksNamaPedagang: Pedagang {0}
 --- !u!1 &1454652014
 GameObject:
   m_ObjectHideFlags: 0
@@ -3964,6 +4015,19 @@ MonoBehaviour:
   moneyText: {fileID: 1284068642}
   showStock: 1
   showPoints: 1
+  teksHari: Hari {0}/{1}
+  namaFase:
+  - Pagi
+  - Siang/Sore
+  - Malam
+  teksUang: Rp {0:N0}
+  teksUangNaik: +Rp {0:N0}
+  teksUangTurun: -Rp {0:N0}
+  teksPoin: Poin {0} / {1}
+  teksStokIkon: x{0}
+  teksStokNama: '{0}
+
+    x{1}'
   deltaText: {fileID: 11335446}
   pointsFill: {fileID: 1591709179}
   pointsText: {fileID: 1302194905}
@@ -4019,6 +4083,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.Vendor
   zone: {fileID: 1564064902}
+  teksPrompt: 'E: Beli dari {0}'
 --- !u!114 &1564064902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4039,6 +4104,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 729081f5232565d4cab6d69a5909b37d, type: 3}
   - {fileID: 21300000, guid: ec0b3bc9f2492de42b168b08c8f60ed1, type: 3}
   - {fileID: 21300000, guid: c2c33295ef5595d47ab72147db75fe1f, type: 3}
+  namaKategori:
+  - Sayur
+  - Daging
+  - Ikan
+  - Bumbu
+  teksNamaPedagang: Pedagang {0}
 --- !u!1 &1591709177
 GameObject:
   m_ObjectHideFlags: 0

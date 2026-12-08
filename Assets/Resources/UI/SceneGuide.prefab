@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 820406878675445068}
   - component: {fileID: 4977219250034450576}
+  - component: {fileID: 2147318263750831447}
   m_Layer: 0
   m_Name: SceneGuide
   m_TagString: Untagged
@@ -52,6 +53,26 @@ MonoBehaviour:
     value: {fileID: 3725611085338105570}
   - key: tutorial
     value: {fileID: 2300865794958705759}
+--- !u!114 &2147318263750831447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 592920386518976747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99a27b19396daeb4db01a965e4416368, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.PanduanTeks
+  basiPagiIni: 'Basi dan dibuang pagi ini: {0}.'
+  besokBasi: 'Pakai hari ini, besok basi: {0}.'
+  bahanDanJumlah: '{0} x{1}'
+  pasar: Dekati lapak dan tekan E untuk belanja. Toko Alat ada di ruko kanan atas. Klik "Selesai Belanja" untuk pulang.
+  foodTruck: Seret bahan ke alat > tekan huruf QTE > seret alat ke wadah > seret hidangan ke pelanggan. Kain ke alat kotor. (Klik juga bisa.)
+  rumahPagi: 'Pagi: belanja bahan di Pasar lewat pintu KIRI. Papan target dan buku resep ada di ruang tamu.'
+  rumahSiangSore: 'Siang/Sore: servis ringan di Food Truck lewat pintu KANAN. Kompor di dapur untuk eksperimen resep spesial.'
+  rumahMalam: 'Malam: servis utama di Food Truck (pintu KANAN). Setelahnya hari ditutup dan disimpan.'
 --- !u!1 &696666888004324459
 GameObject:
   m_ObjectHideFlags: 0

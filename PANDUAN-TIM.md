@@ -113,11 +113,44 @@ Semua UI adalah Canvas + TextMeshPro biasa, jadi bisa digeser dan diubah langsun
   DialogueOverlay, SceneGuide, ToolShop, ActivityChoice). Klik dua kali prefab-nya untuk mengedit.
 - Font: Press Start 2P. Kalau ada teks yang fontnya salah, jalankan **Rolling Kitchen > Terapkan Font Press Start 2P**.
 
+### Teks dan kalimat (semua tulisan untuk pemain)
+Semua tulisan yang dilihat pemain bisa diganti dari Inspector, tanpa membuka kode. Cari bagian **Teks** di komponennya.
+
+| Tulisan | Tempatnya |
+|---|---|
+| Tulisan "E: ..." di atas kasur, pintu, dapur, buku resep, papan target, pedagang | Objeknya di scene Rumah / Pasar (komponen Bed, Door, Kitchen Station, Recipe Book Stand, Target Board, Vendor) |
+| Isi papan target dan buku resep | Komponen Target Board / Recipe Book Stand di scene Rumah |
+| Nama pedagang dan papan lapak | Komponen Pasar Zone di tiap lapak (scene Pasar) |
+| Toko Alat | Komponen Tool Shop (scene Pasar); judul dan penjelasan di prefab `Resources/UI/ToolShop` |
+| Panel pedagang, kalimat petunjuk pedagang | Komponen Market View (scene Pasar), baris dagangan di prefab `Assets/Prefabs/MarketRow` |
+| HUD (hari, fase, uang, poin) | Komponen Hud View di tiap scene |
+| Food Truck: pesan, nama pelanggan, tipe, status alat, ringkasan, bisikan pelanggan | Komponen Food Truck Controller, bagian **Teks** (scene FoodTruck) |
+| Eksperimen Dapur | Komponen Experiment View (scene Rumah) |
+| Rekap harian, hasil akhir, statistik akhir | Komponen Rekap View (scene Rekap) |
+| Slot simpan di layar judul | Komponen Title View (scene TitleScreen) |
+| Cerita pembuka dan penutup | Prefab `Resources/UI/DialogueOverlay`, komponen **Dialogue Teks** di objek paling atas |
+| Petunjuk tutorial dan peringatan bahan basi | Prefab `Resources/UI/SceneGuide`, komponen **Panduan Teks** |
+| Kartu pilihan Siang-Sore | Prefab `Resources/UI/ActivityChoice`, komponen **Pilihan Teks** |
+| Options, menu jeda, tombol panel info | Prefab `OptionsMenu` (Options Teks), `PauseMenu` (Jeda Teks), `InfoPanel` (Info Teks) |
+| Julukan samar bahan di petunjuk resep spesial | Kolom **Hint Phrase** di aset bahan (`Assets/Data/Ingredients`) |
+| Judul, tombol, dan tulisan tetap lain | Langsung di objek teks (TextMeshPro) di scene atau prefab |
+
+Aturan menulis:
+- `{0}`, `{1}`, ... diganti angka/nama saat main. Arti tiap angka ada di tooltip (arahkan mouse ke nama kolom).
+  `{0:N0}` = angka dengan titik ribuan. Boleh dipindah urutannya atau dihapus, tapi jangan salah tulis kurung kurawalnya;
+  kalau rusak, tulisan tampil apa adanya dan Console memberi peringatan `[Teks]`.
+- Di kalimat petunjuk resep spesial pakai `{dish}` (nama hidangan) dan `{item}` (julukan bahan).
+- Tag `<b>`, `<color=#FFD24D>`, `<size=80%>` boleh dipakai. `\n` di kotak teks = tekan Enter.
+- Jangan lupa **Save** scene/prefab. Menu Build scene dan "Buat Ulang Prefab UI" mengembalikan tulisan ke bawaan.
+
 ### Kode (programmer)
 - Namespace semua skrip: `RollingKitchen`. Komentar dan teks game dalam Bahasa Indonesia.
 - Satu kelas `MonoBehaviour` per file, nama file = nama kelas (aturan Unity).
 - Setelah mengubah kode, cek **Console** tidak ada error merah sebelum commit.
 - Input pakai **Input System** baru (`UnityEngine.InputSystem`), bukan `Input.GetKey` lama.
+- Tulisan untuk pemain jangan ditulis langsung di kode: jadikan kolom `[SerializeField] string` (atau kolom di
+  komponen `...Teks` untuk prefab di `Resources/UI`) dan isi angkanya dengan `Teks.F(kolom, nilai...)`.
+  Mengubah nilai awal kolom di kode tidak mengubah scene yang sudah tersimpan; ubah di Inspector.
 
 ## 6. Menu Rolling Kitchen di Unity
 

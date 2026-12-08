@@ -61,7 +61,7 @@ namespace RollingKitchen
                 {
                     bool hasCount = !string.IsNullOrEmpty(count);
                     if (strip == null) strip = NewImage(tile.transform, StripName, label.transform.GetSiblingIndex());
-                    strip.color = StripColor;
+                    if (strip.sprite == null && !UiSkin.Apply(strip, UiRole.LabelStrip)) strip.color = StripColor;
                     var srt = strip.rectTransform;
                     srt.anchorMin = new Vector2(0.2f, 0f);
                     srt.anchorMax = new Vector2(0.8f, 0f);

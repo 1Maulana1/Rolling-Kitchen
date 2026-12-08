@@ -1772,6 +1772,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8798141300003105397}
   - component: {fileID: 3742584772876206247}
+  - component: {fileID: 5640071780396921060}
   m_Layer: 0
   m_Name: ActivityChoice
   m_TagString: Untagged
@@ -1820,6 +1821,29 @@ MonoBehaviour:
     value: {fileID: 8702787031952076383}
   - key: root
     value: {fileID: 6692013198971064761}
+--- !u!114 &5640071780396921060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5834044346270393159}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea5e3ef2778e4804697f52c0a004fa32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.PilihanTeks
+  stokKosong: '<color=#E64D4D>Stok kosong: belum ada hidangan yang bisa dimasak.</color>'
+  perkiraanOperasional: "Bahan cukup untuk \xB1{0} porsi.\nPerkiraan pendapatan: <color=#8CE07A>Rp {1:N0}</color>\nBiaya: bahan dari stok (sudah dibeli)."
+  biayaKisaran: 'Biaya: 2-3 bahan dari stok, sekitar Rp {0:N0}-{1:N0}.'
+  biayaUmum: 'Biaya: 2-3 bahan dari stok.'
+  peluang: 'Peluang berhasil bila kombinasinya tepat: <color=#FFD24D>{0}%</color>'
+  resepTerkunci: 'Resep spesial belum terbuka: {0}'
+  tombolPilih: Pilih Eksperimen
+  mulaiHari: Mulai hari {0}
+  tidakTersedia: Tidak tersedia
+  semuaTerbuka: Semua resep sudah terbuka
+  bahanKurang: Bahan kurang (min. 2 jenis)
 --- !u!1 &6692013198971064761
 GameObject:
   m_ObjectHideFlags: 0

@@ -923,6 +923,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4918535963442984256}
   - component: {fileID: 8767894476780304924}
+  - component: {fileID: 5271871299281799612}
   m_Layer: 0
   m_Name: InfoPanel
   m_TagString: Untagged
@@ -969,3 +970,16 @@ MonoBehaviour:
     value: {fileID: 2972809164666457385}
   - key: tombolLabel
     value: {fileID: 3949721289569120718}
+--- !u!114 &5271871299281799612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9076445194662436310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8adc02c098f7d4c4fb144b691ae0c603, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.InfoTeks
+  tombolTutup: Tutup (Esc)

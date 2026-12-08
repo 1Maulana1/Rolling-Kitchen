@@ -20,6 +20,10 @@ namespace RollingKitchen
         private static OptionsMenu instance;
         private GameObject root;
         private TMP_Text bgmLabel, sfxLabel, resLabel, fullLabel, textLabel;
+        private OptionsTeks texts;
+
+        private string ScaleName(int i) =>
+            texts.namaUkuran != null && i >= 0 && i < texts.namaUkuran.Length ? texts.namaUkuran[i] : GameSettings.TextScaleNames[i];
         private Action onClose;
         private int resIndex;
 
@@ -64,12 +68,12 @@ namespace RollingKitchen
 
         private void Refresh()
         {
-            bgmLabel.text = $"Musik: {Mathf.RoundToInt(GameSettings.BgmVolume * 100)}%";
-            sfxLabel.text = $"Efek: {Mathf.RoundToInt(GameSettings.SfxVolume * 100)}%";
+            bgmLabel.text = Teks.F(texts.musik, Mathf.RoundToInt(GameSettings.BgmVolume * 100));
+            sfxLabel.text = Teks.F(texts.efek, Mathf.RoundToInt(GameSettings.SfxVolume * 100));
             var r = GameSettings.Resolutions()[Mathf.Clamp(resIndex, 0, GameSettings.Resolutions().Count - 1)];
-            resLabel.text = $"Resolusi: {r.x} x {r.y}";
-            fullLabel.text = Screen.fullScreen ? "Layar penuh: Ya" : "Layar penuh: Tidak";
-            textLabel.text = $"Ukuran teks: {GameSettings.TextScaleNames[GameSettings.TextScaleIndex]}";
+            resLabel.text = Teks.F(texts.resolusi, r.x, r.y);
+            fullLabel.text = Screen.fullScreen ? texts.layarPenuhYa : texts.layarPenuhTidak;
+            textLabel.text = Teks.F(texts.ukuranTeks, ScaleName(GameSettings.TextScaleIndex));
         }
 
         private void StepVolume(bool music, float delta)
@@ -92,7 +96,7 @@ namespace RollingKitchen
             var list = GameSettings.Resolutions();
             bool full = !Screen.fullScreen;
             GameSettings.SetResolution(list[Mathf.Clamp(resIndex, 0, list.Count - 1)], full);
-            fullLabel.text = full ? "Layar penuh: Ya" : "Layar penuh: Tidak"; // Screen.fullScreen baru berubah frame berikutnya
+            fullLabel.text = full ? texts.layarPenuhYa : texts.layarPenuhTidak; // Screen.fullScreen baru berubah frame berikutnya
         }
 
         private void StepTextScale(int delta)
@@ -114,6 +118,7 @@ namespace RollingKitchen
             resLabel = r.Get<TMP_Text>("resolusi");
             textLabel = r.Get<TMP_Text>("ukuranTeks");
             fullLabel = r.Get<TMP_Text>("layarPenuhLabel");
+            texts = r.Texts<OptionsTeks>();
             Bind(r, "musik-", () => StepVolume(true, -0.1f));
             Bind(r, "musik+", () => StepVolume(true, 0.1f));
             Bind(r, "efek-", () => StepVolume(false, -0.1f));
@@ -161,6 +166,7 @@ namespace RollingKitchen
             controls.lineSpacing = 30f; // font piksel rapat: beri jarak antarbaris
 
             r.Set("kembali", RuntimeUi.Button(panel, "Kembali (Esc)", RuntimeUi.Blue, null, 60f));
+            r.Texts<OptionsTeks>(); // kolom label berangka di objek akar prefab
             r.Set("root", root);
             root.SetActive(false);
         }

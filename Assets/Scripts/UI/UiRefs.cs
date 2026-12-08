@@ -42,5 +42,15 @@ namespace RollingKitchen
             Debug.LogWarning($"UiRefs '{name}': kunci '{key}' tidak ada atau objeknya terhapus.", this);
             return null;
         }
+
+        /// <summary>
+        /// Komponen teks (kolom kalimat yang bisa diedit) di objek akar prefab ini. Bila prefab lama belum punya,
+        /// komponen dibuat dengan teks bawaan.
+        /// </summary>
+        public T Texts<T>() where T : Component
+        {
+            var t = GetComponent<T>();
+            return t != null ? t : gameObject.AddComponent<T>();
+        }
     }
 }

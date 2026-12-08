@@ -18,12 +18,31 @@ namespace RollingKitchen
         [SerializeField] private bool showStock = true;
         [SerializeField] private bool showPoints = true;
 
+        [Header("Teks")]
+        [Tooltip("{0} = hari ini, {1} = jumlah hari.")]
+        [SerializeField] private string teksHari = "Hari {0}/{1}";
+        [Tooltip("Nama fase. Urutan: Pagi, Siang-Sore, Malam.")]
+        [SerializeField] private string[] namaFase = { "Pagi", "Siang/Sore", "Malam" };
+        [Tooltip("{0} = uang.")]
+        [SerializeField] private string teksUang = "Rp {0:N0}";
+        [Tooltip("Uang bertambah. {0} = selisih.")]
+        [SerializeField] private string teksUangNaik = "+Rp {0:N0}";
+        [Tooltip("Uang berkurang. {0} = selisih.")]
+        [SerializeField] private string teksUangTurun = "-Rp {0:N0}";
+        [Tooltip("{0} = poin hari ini, {1} = target poin.")]
+        [SerializeField] private string teksPoin = "Poin {0} / {1}";
+        [Tooltip("Jumlah di kotak stok yang punya ikon. {0} = jumlah.")]
+        [SerializeField] private string teksStokIkon = "x{0}";
+        [Tooltip("Kotak stok tanpa ikon. {0} = nama bahan, {1} = jumlah.")]
+        [SerializeField, TextArea(1, 3)] private string teksStokNama = "{0}\nx{1}";
+
         private static readonly Color Gold = new Color(1f, 0.82f, 0.25f);
         private static readonly Color StarOff = new Color(0.4f, 0.4f, 0.45f);
         private static readonly Color MoneyUp = new Color(0.35f, 0.95f, 0.45f);
         private static readonly Color MoneyDown = new Color(1f, 0.4f, 0.35f);
         private static readonly Color ChipColor = new Color(0.12f, 0.12f, 0.15f, 0.85f);
         private static readonly Color ChipWarn = new Color(0.85f, 0.45f, 0.1f, 0.95f);
+        private static readonly Color ChipWarnTint = new Color(1f, 0.6f, 0.25f);
 
         private GameManager gm;
         private int lastMoney;
@@ -37,6 +56,8 @@ namespace RollingKitchen
         [SerializeField] private Image[] stars = new Image[3];
         [Tooltip("Wadah bar stok (Grid). Kotak per bahan diisi kode saat main.")]
         [SerializeField] private RectTransform stockBar;
+        [Tooltip("Papan di belakang hari/fase dan uang (gambar dari GameArt > Hud Plate).")]
+        [SerializeField] private Image dayPlate, moneyPlate;
 
         private readonly Dictionary<IngredientData, (Image bg, TMP_Text label, Image icon)> chips = new Dictionary<IngredientData, (Image, TMP_Text, Image)>();
 
@@ -58,6 +79,34 @@ namespace RollingKitchen
             if (moneyText && !deltaText) BuildMoneyDelta();
             if (showPoints && !pointsFill) BuildPointsBar(fillSprite);
             if (showStock && !stockBar) BuildStockBar();
+            if (dayText && !dayPlate) dayPlate = BuildPlate("Papan Hari", dayText.rectTransform, new Vector2(0, 1), new Vector2(12, -12), new Vector2(300, 104));
+            if (moneyText && !moneyPlate) moneyPlate = BuildPlate("Papan Uang", moneyText.rectTransform, new Vector2(1, 1), new Vector2(-12, -12), new Vector2(360, 62));
+            // Bar poin: bingkai + isi memakai gambar GameArt (Bar Frame / Bar Fill) bila ada.
+            if (pointsFill)
+            {
+                TagOnce(pointsFill.transform.parent, UiRole.BarFrame);
+                TagOnce(pointsFill.transform, UiRole.BarFill);
+                pointsFill.rectTransform.offsetMin = new Vector2(4, 4);
+                pointsFill.rectTransform.offsetMax = new Vector2(-4, -4);
+            }
+        }
+
+        private static void TagOnce(Transform tr, UiRole role)
+        {
+            if (tr != null && tr.GetComponent<UiSkinTarget>() == null) UiSkin.Tag(tr.gameObject, role);
+        }
+
+        // Papan di belakang teks HUD (gambar GameArt > Hud Plate; kosong = kotak gelap transparan).
+        private Image BuildPlate(string name, RectTransform text, Vector2 corner, Vector2 pos, Vector2 size)
+        {
+            var img = NewImage(name, transform, new Color(0.05f, 0.05f, 0.07f, 0.55f));
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = corner;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            img.transform.SetAsFirstSibling(); // di belakang teks
+            TagOnce(img.transform, UiRole.HudPlate);
+            return img;
         }
 
         private void OnEnable()
@@ -79,7 +128,7 @@ namespace RollingKitchen
             lastMoney = gm.Money;
             OnDayChanged(gm.Day);
             OnPhaseChanged(gm.Phase);
-            if (moneyText) moneyText.text = $"Rp {gm.Money:N0}";
+            if (moneyText) moneyText.text = Teks.F(teksUang, gm.Money);
             OnPointsChanged(gm.TodayPoints);
             RefreshStock();
         }
@@ -106,14 +155,15 @@ namespace RollingKitchen
 
         private void OnDayChanged(int day)
         {
-            if (dayText) dayText.text = $"Hari {day}/{gm.TotalDays}";
+            if (dayText) dayText.text = Teks.F(teksHari, day, gm.TotalDays);
             OnPointsChanged(gm.TodayPoints); // target berganti tiap hari
             RefreshStock();
         }
 
         private void OnPhaseChanged(GamePhase phase)
         {
-            if (phaseText) phaseText.text = phase == GamePhase.SiangSore ? "Siang/Sore" : phase.ToString();
+            int i = (int)phase;
+            if (phaseText) phaseText.text = namaFase != null && i < namaFase.Length ? namaFase[i] : phase.ToString();
         }
 
         private void OnMoneyChanged(int money)
@@ -121,14 +171,14 @@ namespace RollingKitchen
             if (!moneyText) return;
             int delta = money - lastMoney;
             lastMoney = money;
-            moneyText.text = $"Rp {money:N0}";
+            moneyText.text = Teks.F(teksUang, money);
             if (delta == 0) return;
 
             var c = delta > 0 ? MoneyUp : MoneyDown;
             moneyText.color = flashColor = c;
             if (deltaText)
             {
-                deltaText.text = delta > 0 ? $"+Rp {delta:N0}" : $"-Rp {-delta:N0}";
+                deltaText.text = delta > 0 ? Teks.F(teksUangNaik, delta) : Teks.F(teksUangTurun, -delta);
                 deltaText.color = c;
             }
             flashTime = 1.2f;
@@ -141,14 +191,26 @@ namespace RollingKitchen
             if (!pointsFill || gm == null) return;
             float top = Mathf.Max(1f, gm.DailyTarget * gm.StarThreshold(2));
             pointsFill.fillAmount = Mathf.Clamp01(points / top);
-            if (pointsText) pointsText.text = $"Poin {points} / {gm.DailyTarget}";
+            if (pointsText) pointsText.text = Teks.F(teksPoin, points, gm.DailyTarget);
 
+            var art = GameArt.Instance;
             for (int i = 0; i < stars.Length; i++)
             {
                 float at = gm.StarThreshold(i) / gm.StarThreshold(2);
                 if (stars[i] == null) continue;
-                stars[i].rectTransform.anchorMin = stars[i].rectTransform.anchorMax = new Vector2(at, 0.5f);
-                stars[i].color = points >= gm.DailyTarget * gm.StarThreshold(i) ? Gold : StarOff;
+                var srt = stars[i].rectTransform;
+                srt.anchorMin = srt.anchorMax = new Vector2(at, 0.5f);
+                bool on = points >= gm.DailyTarget * gm.StarThreshold(i);
+                var sprite = art == null ? null : on ? art.hudStarOn : art.hudStarOff;
+                if (sprite != null)
+                {
+                    // Gambar bintang seukuran piksel latar (tidak diputar).
+                    stars[i].sprite = sprite;
+                    stars[i].color = Color.white;
+                    srt.localRotation = Quaternion.identity;
+                    srt.sizeDelta = sprite.rect.size * art.uiPixelScale;
+                }
+                else stars[i].color = on ? Gold : StarOff;
             }
         }
 
@@ -198,9 +260,10 @@ namespace RollingKitchen
             {
                 int n = gm.Inventory.Get(kv.Key);
                 bool warn = n > 0 && gm.Inventory.CountExpiringAfter(kv.Key, gm.Day) > 0;
-                kv.Value.bg.color = warn ? ChipWarn : ChipColor;
+                bool skinned = kv.Value.bg.sprite != null; // gambar Stock Chip: putih = apa adanya, oranye = basi besok
+                kv.Value.bg.color = skinned ? (warn ? ChipWarnTint : Color.white) : warn ? ChipWarn : ChipColor;
                 // Dengan ikon: teks hanya jumlahnya; tanpa ikon: nama + jumlah.
-                kv.Value.label.text = kv.Value.icon ? $"x{n}" : $"{kv.Key.displayName}\nx{n}";
+                kv.Value.label.text = kv.Value.icon ? Teks.F(teksStokIkon, n) : Teks.F(teksStokNama, kv.Key.displayName, n);
                 kv.Value.label.alpha = n > 0 ? 1f : 0.35f;
                 if (kv.Value.icon) kv.Value.icon.color = new Color(1f, 1f, 1f, n > 0 ? 1f : 0.3f);
                 var c = kv.Value.bg.color;
@@ -236,6 +299,7 @@ namespace RollingKitchen
             {
                 if (item == null) continue;
                 var bg = NewImage(item.displayName, rt, ChipColor);
+                UiSkin.Apply(bg, UiRole.StockChip);
                 Image icon = null;
                 if (item.icon != null)
                 {

@@ -1268,6 +1268,52 @@ MonoBehaviour:
   - {fileID: 796066848}
   - {fileID: 1195552800}
   - {fileID: 1093820441}
+  teksJudul: Rekap Hari {0}
+  teksIsi: 'Pendapatan penjualan: Rp {0:N0}
+
+    Poin: {1} / target {2}
+
+    {3}Laba bersih (setelah belanja): Rp {4:N0}
+
+    Hari gagal: {5}/{6}
+
+    Uang sekarang: Rp {7:N0}'
+  teksBonus: 'Bonus bintang 3: Rp {0:N0}
+
+'
+  teksHasilAkhir: '
+
+
+    == {0} =='
+  teksTombolPenutup: Lanjut (penutup)
+  teksTombolTidurSimpan: Tidur & simpan (hari berikutnya)
+  teksTombolTidur: Tidur (hari berikutnya)
+  teksTanpaGameManager: GameManager belum ada. Mulai dari TitleScreen.
+  teksMenang: MENANG! Food truck-mu sukses
+  teksBangkrut: BANGKRUT
+  teksKalah: KALAH
+  teksStatistik: 'Hari dimainkan: {0}
+
+    Total pendapatan: <b>Rp {1:N0}</b>
+
+    Uang akhir: Rp {2:N0}  (target Rp {3:N0})
+
+    Total bintang: <b>{4}</b> dari {5}
+
+    Hidangan terlaris: <b>{6}</b>{7}
+
+    Keberhasilan eksperimen resep: {8}
+
+    Hidangan berhasil disajikan: {9}  (salah saji {10}, gosong {11})
+
+    Pelanggan dilayani: {12}, pergi: {13}
+
+    Bahan basi terbuang: {14} unit'
+  teksPorsi: ' ({0} porsi)'
+  teksEksperimen: '{0}/{1} ({2:0}%)'
+  teksBelumEksperimen: belum pernah mencoba
+  teksPersen: '{0:0}%'
+  teksKembaliKeTitle: Kembali ke Title
 --- !u!1 &1622220061
 GameObject:
   m_ObjectHideFlags: 0

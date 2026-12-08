@@ -713,6 +713,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1924338697933667846}
   - component: {fileID: 7959420550837539082}
+  - component: {fileID: 686830049178776481}
   m_Layer: 0
   m_Name: OptionsMenu
   m_TagString: Untagged
@@ -781,6 +782,28 @@ MonoBehaviour:
     value: {fileID: 354300465865097619}
   - key: root
     value: {fileID: 4503242284956974425}
+--- !u!114 &686830049178776481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731880214971547251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c736c1747855c3849938e57dcf8595a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RollingKitchen.OptionsTeks
+  musik: 'Musik: {0}%'
+  efek: 'Efek: {0}%'
+  resolusi: 'Resolusi: {0} x {1}'
+  layarPenuhYa: 'Layar penuh: Ya'
+  layarPenuhTidak: 'Layar penuh: Tidak'
+  ukuranTeks: 'Ukuran teks: {0}'
+  namaUkuran:
+  - Kecil
+  - Normal
+  - Besar
 --- !u!1 &876684344569904028
 GameObject:
   m_ObjectHideFlags: 0

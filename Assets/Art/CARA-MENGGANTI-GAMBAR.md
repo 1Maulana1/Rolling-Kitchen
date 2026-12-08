@@ -46,6 +46,23 @@ Menu **Rolling Kitchen > Gambar UI (Game Art)** membuka aset `Assets/Resources/G
 **Border (9-slice):** pilih PNG-nya, klik **Sprite Editor**, tarik garis hijau ke tepi bingkai,
 lalu Apply. Dengan Border, tombol dan panel bisa melebar tanpa tepinya ikut melar.
 
+## 4. Pemandangan jendela Food Truck (pagi, siang, sore, malam)
+
+Jendela truk menampilkan jalan di luar yang berganti mengikuti jam selama servis.
+File-nya `Assets/Art/Backgrounds/jendela-pagi.png`, `jendela-siang.png`, `jendela-sore.png`, `jendela-malam.png`
+(semuanya **230 x 158**, tepat sebesar bagian dalam jendela di `bg-food-truck.png`, mulai piksel x 171, y 32).
+
+Di scene FoodTruck: **Canvas > Latar > Pemandangan Jendela** (komponen *Latar Waktu*).
+
+| Kolom | Arti |
+|---|---|
+| Daftar: Nama / Jam Mulai / Gambar | Tiap waktu dan jam mulainya (Pagi 5, Siang 10, Sore 15, Malam 18). Gambar kosong = latar asli yang terlihat |
+| Zona Transisi | Berapa jam gambar lama memudar ke gambar baru sesudah jam mulai (1,5 = jam 10:00 sampai 11:30 pagi memudar ke siang) |
+| Jam | Geser untuk melihat tampilan jam tertentu langsung di Scene/Game tanpa main |
+
+Jam berjalan selama servis, diatur di **FoodTruckController > Pemandangan jendela**:
+*Jam Servis Siang* (9 sampai 17,5: pagi, siang, lalu sore) dan *Jam Servis Malam* (17,5 sampai 22: sore memudar ke malam).
+
 ## Mengganti gambar yang sudah dipasang
 
 Timpa file PNG dengan nama yang sama. Semua yang memakainya ikut berganti.

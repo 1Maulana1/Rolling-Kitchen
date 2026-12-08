@@ -14,6 +14,25 @@ namespace RollingKitchen
         [SerializeField] private GameObject panelRoot;
         [SerializeField] private TMP_Text titleText;
 
+        [Header("Teks")]
+        [Tooltip("Ditempel di bawah nama pedagang saat ada diskon. {0} = persen diskon.")]
+        [SerializeField, TextArea(1, 3)] private string teksDiskon =
+            "\n<size=70%><color=#FFD24D>Diskon langganan {0:0}% hari ini!</color></size>";
+        [Tooltip("{0} = kalimat petunjuk dari pedagang.")]
+        [SerializeField] private string teksPetunjuk = "<color=#CCCCCC>Pedagang:</color> {0}";
+        [Tooltip("{0} = stok di truk, {1} = kapasitas.")]
+        [SerializeField, TextArea(1, 3)] private string teksTrukPenuh =
+            "<color=#E64D4D>Truk penuh: {0}/{1}</color> <size=80%>(upgrade di Toko Alat)</size>";
+        [Tooltip("{0} = stok di truk, {1} = kapasitas.")]
+        [SerializeField] private string teksStokTruk = "<color=#BBBBBB>Stok truk: {0}/{1}</color>";
+        [Tooltip(ExperimentHints.LinesTip)]
+        [SerializeField, TextArea(1, 3)] private string[] kalimatPetunjukPedagang =
+        {
+            "Koki-koki sering beli {item} buat {dish} istimewa, lho.",
+            "Ini cocok sekali untuk {dish}. Rahasianya {item}!",
+            "Kemarin ada yang borong {item}, katanya mau bikin {dish}.",
+        };
+
         private readonly List<MarketRowView> rows = new List<MarketRowView>();
         private GameManager gm;
         private PasarZone currentZone;
@@ -56,7 +75,7 @@ namespace RollingKitchen
             {
                 string title = zone.Title;
                 float disc = Market.DiscountFor(zone.Category, gm.Day);
-                if (disc > 0f) title += $"\n<size=70%><color=#FFD24D>Diskon langganan {disc * 100f:0}% hari ini!</color></size>";
+                if (disc > 0f) title += Teks.F(teksDiskon, disc * 100f);
                 titleText.text = title;
             }
             // Wajah pedagang di sisi kiri panel (kolom Potret di GameArt, nama = judul lapak, mis. "Pedagang Sayur").
@@ -104,7 +123,7 @@ namespace RollingKitchen
             if (!Market.TryBuy(item) || currentZone == null) { AudioManager.Play(Sfx.StokHabis); return; }
 
             // Pembelian pertama di lapak ini hari ini: pedagang mungkin membocorkan petunjuk resep spesial.
-            string hint = ExperimentHints.TryVendorHint(gm, currentZone.Category);
+            string hint = ExperimentHints.TryVendorHint(gm, currentZone.Category, kalimatPetunjukPedagang);
             if (hint != null)
             {
                 hintsToday[currentZone.Category] = hint;
@@ -127,7 +146,7 @@ namespace RollingKitchen
                 hintText.color = new Color(1f, 0.82f, 0.3f);
             }
             hintText.transform.SetAsLastSibling(); // di bawah baris dagangan
-            hintText.text = hint == null ? "" : $"<color=#CCCCCC>Pedagang:</color> {hint}";
+            hintText.text = hint == null ? "" : Teks.F(teksPetunjuk, hint);
             hintText.gameObject.SetActive(hint != null);
         }
 
@@ -151,8 +170,8 @@ namespace RollingKitchen
             bool full = gm.StockFull;
             if (capacityText)
                 capacityText.text = full
-                    ? $"<color=#E64D4D>Truk penuh: {gm.Inventory.TotalCount}/{gm.StockCapacity}</color> <size=80%>(upgrade di Toko Alat)</size>"
-                    : $"<color=#BBBBBB>Stok truk: {gm.Inventory.TotalCount}/{gm.StockCapacity}</color>";
+                    ? Teks.F(teksTrukPenuh, gm.Inventory.TotalCount, gm.StockCapacity)
+                    : Teks.F(teksStokTruk, gm.Inventory.TotalCount, gm.StockCapacity);
             foreach (var row in rows)
             {
                 if (!row) continue;

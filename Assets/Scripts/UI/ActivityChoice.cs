@@ -25,6 +25,7 @@ namespace RollingKitchen
         private GameObject root;
         private TMP_Text opEstimate, exEstimate, exButtonLabel;
         private Button opButton, exButton;
+        private PilihanTeks texts;
         private int openedFrame;
 
         /// <summary>Tampilkan bila sekarang Siang-Sore di Rumah dan pilihan hari ini belum ditawarkan.</summary>
@@ -101,9 +102,7 @@ namespace RollingKitchen
                     portions++;
                     income += r.sellPrice;
                 }
-            opEstimate.text = portions == 0
-                ? "<color=#E64D4D>Stok kosong: belum ada hidangan yang bisa dimasak.</color>"
-                : $"Bahan cukup untuk ±{portions} porsi.\nPerkiraan pendapatan: <color=#8CE07A>Rp {income:N0}</color>\nBiaya: bahan dari stok (sudah dibeli).";
+            opEstimate.text = portions == 0 ? texts.stokKosong : Teks.F(texts.perkiraanOperasional, portions, income);
 
             // Eksperimen: biaya = 2-3 bahan yang terpakai, peluang = pity global GameManager.
             var owned = gm.Inventory.Items.Select(kv => kv.Key.buyPrice).OrderBy(p => p).ToList();
@@ -111,16 +110,16 @@ namespace RollingKitchen
             int low = owned.Take(2).Sum();
             int high = owned.OrderByDescending(p => p).Take(3).Sum();
             exEstimate.text =
-                (owned.Count >= 2 ? $"Biaya: 2-3 bahan dari stok, sekitar Rp {low:N0}-{high:N0}.\n" : "Biaya: 2-3 bahan dari stok.\n") +
-                $"Peluang berhasil bila kombinasinya tepat: <color=#FFD24D>{Mathf.RoundToInt(gm.ExperimentChance * 100)}%</color>\n" +
-                $"Resep spesial belum terbuka: {locked}";
+                (owned.Count >= 2 ? Teks.F(texts.biayaKisaran, low, high) : texts.biayaUmum) + "\n" +
+                Teks.F(texts.peluang, Mathf.RoundToInt(gm.ExperimentChance * 100)) + "\n" +
+                Teks.F(texts.resepTerkunci, locked);
 
             string block = null;
-            if (!gm.Config.allowExperiment) block = FirstExperimentDay(gm) is int d ? $"Mulai hari {d}" : "Tidak tersedia";
-            else if (locked == 0) block = "Semua resep sudah terbuka";
-            else if (owned.Count < 2) block = "Bahan kurang (min. 2 jenis)";
+            if (!gm.Config.allowExperiment) block = FirstExperimentDay(gm) is int d ? Teks.F(texts.mulaiHari, d) : texts.tidakTersedia;
+            else if (locked == 0) block = texts.semuaTerbuka;
+            else if (owned.Count < 2) block = texts.bahanKurang;
             exButton.interactable = block == null;
-            exButtonLabel.text = block ?? "Pilih Eksperimen";
+            exButtonLabel.text = block ?? texts.tombolPilih;
             opButton.interactable = true;
         }
 
@@ -155,6 +154,7 @@ namespace RollingKitchen
             opButton = r.Get<Button>("operasionalTombol");
             exButton = r.Get<Button>("eksperimenTombol");
             exButtonLabel = RuntimeUi.Label(exButton);
+            texts = r.Texts<PilihanTeks>();
             opButton.onClick.AddListener(ChooseOperational);
             exButton.onClick.AddListener(ChooseExperiment);
             r.Get<Button>("nanti").onClick.AddListener(Close);
@@ -182,6 +182,7 @@ namespace RollingKitchen
             var later = RuntimeUi.Button(panel, "Nanti saja (jalan sendiri)", RuntimeUi.Gray, null, 56f, 24f);
             r.Set("nanti", later);
             r.Set("root", root);
+            r.Texts<PilihanTeks>(); // kolom kalimat perkiraan di objek akar prefab
             root.SetActive(false);
         }
 
