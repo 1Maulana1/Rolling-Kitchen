@@ -319,6 +319,9 @@ namespace RollingKitchen.EditorTools
             ((RectTransform)resultIcon.transform).pivot = new Vector2(0.5f, 0.5f);
             resultIcon.SetActive(false);
 
+            // Kompor di bawah wajan, di atas lemari oven latar.
+            CookwareArt.PlaceInKitchen((RectTransform)pot.transform, (RectTransform)resultIcon.transform);
+
             // Bar mengaduk.
             var barBg = new GameObject("Bar Aduk", typeof(RectTransform), typeof(Image));
             barBg.transform.SetParent(screen.transform, false);

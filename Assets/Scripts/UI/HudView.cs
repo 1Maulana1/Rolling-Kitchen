@@ -58,6 +58,13 @@ namespace RollingKitchen
         [SerializeField] private RectTransform stockBar;
         [Tooltip("Papan di belakang hari/fase dan uang (gambar dari GameArt > Hud Plate).")]
         [SerializeField] private Image dayPlate, moneyPlate;
+        [Tooltip("Papan di kiri papan uang tempat tanda +Rp / -Rp (gambar dari GameArt > Hud Plate).")]
+        [SerializeField] private CanvasGroup deltaPlate;
+        [Tooltip("Lama tanda +Rp / -Rp tampil (detik), termasuk memudar di akhir.")]
+        [SerializeField] private float lamaTandaUang = 2.5f;
+
+        // Bagian akhir lama tampil yang dipakai untuk memudar.
+        private const float DeltaFade = 0.6f;
 
         private readonly Dictionary<IngredientData, (Image bg, TMP_Text label, Image icon)> chips = new Dictionary<IngredientData, (Image, TMP_Text, Image)>();
 
@@ -77,6 +84,7 @@ namespace RollingKitchen
         public void BuildMissingParts(Sprite fillSprite)
         {
             if (moneyText && !deltaText) BuildMoneyDelta();
+            if (deltaText && !deltaPlate) BuildDeltaPlate();
             if (showPoints && !pointsFill) BuildPointsBar(fillSprite);
             if (showStock && !stockBar) BuildStockBar();
             if (dayText && !dayPlate) dayPlate = BuildPlate("Papan Hari", dayText.rectTransform, new Vector2(0, 1), new Vector2(12, -12), new Vector2(300, 104));
@@ -148,9 +156,11 @@ namespace RollingKitchen
         {
             if (flashTime <= 0f || !moneyText) return;
             flashTime -= Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(flashTime / 1.2f);
+            // Tampil penuh dulu, lalu memudar di DeltaFade detik terakhir.
+            float k = Mathf.Clamp01(flashTime / DeltaFade);
             moneyText.color = Color.Lerp(Color.white, flashColor, k);
-            if (deltaText) deltaText.alpha = k;
+            if (deltaPlate) deltaPlate.alpha = k;
+            else if (deltaText) deltaText.alpha = k;
         }
 
         private void OnDayChanged(int day)
@@ -180,8 +190,9 @@ namespace RollingKitchen
             {
                 deltaText.text = delta > 0 ? Teks.F(teksUangNaik, delta) : Teks.F(teksUangTurun, -delta);
                 deltaText.color = c;
+                deltaText.alpha = 1f;
             }
-            flashTime = 1.2f;
+            flashTime = Mathf.Max(lamaTandaUang, DeltaFade);
         }
 
         // ---------- Bar poin ----------
@@ -349,6 +360,35 @@ namespace RollingKitchen
             rt.anchoredPosition = new Vector2(0, -34);
             rt.sizeDelta = new Vector2(300, 30);
             deltaText.alpha = 0f;
+        }
+
+        // Pita gelap di kiri papan uang; teks +Rp / -Rp dipindah ke dalamnya supaya terbaca di latar ramai.
+        private void BuildDeltaPlate()
+        {
+            var img = NewImage("Papan Selisih", transform, new Color(0.05f, 0.05f, 0.07f, 0.85f));
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1, 1);
+            rt.anchoredPosition = new Vector2(-380, -12); // papan uang: 360 lebar, mulai 12 dari kanan
+            rt.sizeDelta = new Vector2(210, 62);
+            TagOnce(img.transform, UiRole.HudPlate); // gambar papan yang sama dengan papan uang (tidak tembus pandang)
+            deltaPlate = img.gameObject.AddComponent<CanvasGroup>();
+            deltaPlate.alpha = 0f;
+            deltaPlate.blocksRaycasts = deltaPlate.interactable = false;
+
+            deltaText.transform.SetParent(img.transform, false);
+            var trt = deltaText.rectTransform;
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.pivot = new Vector2(0.5f, 0.5f);
+            trt.offsetMin = new Vector2(10, 0);
+            trt.offsetMax = new Vector2(-10, 0);
+            deltaText.alignment = TextAlignmentOptions.Center;
+            deltaText.fontSize = 32;
+            deltaText.enableAutoSizing = true;
+            deltaText.fontSizeMin = 18;
+            deltaText.fontSizeMax = 32;
+            deltaText.textWrappingMode = TextWrappingModes.NoWrap;
+            deltaText.alpha = 1f;
         }
 
         // ---------- Util ----------

@@ -315,9 +315,12 @@ namespace RollingKitchen.EditorTools
                 MakeTool(root, square, ToolType.Panci, 242, 205, 313, 256),
                 MakeTool(root, square, ToolType.Talenan, 316, 203, 367, 256),
             };
+            // Gambar kompor + alat (Assets/Art/Alat) di belakang tombol alat.
+            CookwareArt.PlaceInFoodTruck(root);
 
             // Wadah hidangan: meja baja kanan bawah (juga tempat melepas hidangan yang diseret dari alat).
-            var wadah = Panel(root, square, "Wadah", 370, 206, 478, 256, new Color(0f, 0f, 0f, 0.25f), true);
+            var wr = CookwareArt.WadahRect; // sekat kanan untuk tumpukan kemasan
+            var wadah = Panel(root, square, "Wadah", wr.xMin, wr.yMin, wr.xMax, wr.yMax, new Color(0f, 0f, 0f, 0.25f), true);
             Object.DestroyImmediate(wadah.GetComponent<Button>());
             var wh = wadah.AddComponent<HorizontalLayoutGroup>();
             wh.spacing = 4f;

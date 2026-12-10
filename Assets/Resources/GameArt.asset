@@ -70,5 +70,5 @@ MonoBehaviour:
   starFull: {fileID: 21300000, guid: 43efe28d8ac03de4bad20fb85433ce6b, type: 3}
   starEmpty: {fileID: 21300000, guid: a0eadfbe671608b4caa4e533eaf45ac7, type: 3}
   experimentBackground: {fileID: 21300000, guid: 5a5ee724ef0f33d4e9a01a9129881af0, type: 3}
-  experimentPot: {fileID: 21300000, guid: 00e8687137b249d4e8ce3d0f860382f7, type: 3}
+  experimentPot: {fileID: 21300000, guid: 00e4a24d08d696f4db1916f7ec7a0c08, type: 3}
   uiPixelScale: 4
