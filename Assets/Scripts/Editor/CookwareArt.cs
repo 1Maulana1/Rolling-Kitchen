@@ -22,6 +22,7 @@ namespace RollingKitchen.EditorTools
         internal const string BoxesPath = Folder + "kemasan.png";              // 26 x 48, tumpukan kotak kemasan
         internal const string BottlesPath = Folder + "botol-bumbu.png";        // 58 x 46, botol + wadah sutil
         internal const string StoragePath = Folder + "wadah-penyimpanan.png";  // 80 x 50, tong beras + kotak bumbu
+        internal const string OldBottlesPath = Folder + "botol-lemari-kanan.png"; // 78 x 45, pengganti botol lukisan latar
 
         private const float Scale = 4f;
         private const string GroupName = "Kompor dan Alat";
@@ -35,6 +36,7 @@ namespace RollingKitchen.EditorTools
         private static readonly Vector2 FtBoxes = new Vector2(453, 206);     // sekat paling kanan meja wadah
         private static readonly Vector2 FtBottles = new Vector2(16, 154);    // di depan pintu lemari kiri, alas y 200
         private static readonly Vector2 FtStorage = new Vector2(0, 206);     // meja kiri, menutup kotak abu-abu lama
+        private static readonly Vector2 FtOldBottles = new Vector2(72, 155); // menutup botol lukisan latar x 74-145, y 160-199
 
         /// <summary>Kotak wadah hidangan (piksel latar); sekat kanan dipakai tumpukan kemasan.</summary>
         internal static readonly Rect WadahRect = Rect.MinMaxRect(370, 206, 451, 256);
@@ -70,6 +72,7 @@ namespace RollingKitchen.EditorTools
             Picture(group.transform, "Talenan", Load(DrawerBoardPath), FtBoard);
             Picture(group.transform, "Tumpukan Kemasan", Load(BoxesPath), FtBoxes);
             Picture(group.transform, "Botol dan Alat", Load(BottlesPath), FtBottles);
+            Picture(group.transform, "Saus, Minyak, Jeriken", Load(OldBottlesPath), FtOldBottles);
             Picture(group.transform, "Wadah Penyimpanan", Load(StoragePath), FtStorage);
 
             // Wadah hidangan dipersempit agar tumpukan kemasan tidak tertutup.
